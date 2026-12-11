@@ -1,0 +1,20 @@
+PERCURSO - passo a passo para colocar no ar (GitHub Pages)
+
+1. Entre no GitHub e crie um repositorio novo (ex.: percurso), publico.
+2. Clique em "Add file > Upload files" e envie TODOS os arquivos desta pasta
+   (index.html, manifest.json, sw.js, leaflet.js, leaflet.css e os 3 icones .png).
+   Clique em Commit.
+3. No repositorio: Settings > Pages > Source: "Deploy from a branch",
+   Branch: main, pasta /(root). Salve.
+4. Em 1 a 2 minutos o endereco fica assim:
+   https://SEU-USUARIO.github.io/percurso/
+5. Abra o endereco no Chrome do Android. Libere a localizacao quando pedir.
+   Menu (3 pontinhos) > "Instalar app" ou "Adicionar a tela inicial".
+
+Observacoes:
+- Os dados das corridas ficam salvos no proprio celular (nao vao para nenhum servidor).
+- O mapa precisa de internet para carregar. A gravacao do GPS funciona mesmo sem dados.
+- Botao "Mapa" troca entre Escuro, Ruas e Satelite. Botao "Seguir" recentraliza no voce.
+- Mantenha o app aberto na tela durante a corrida.
+- Os mapas usam servidores gratuitos (CARTO, OpenStreetMap, Esri) para uso pessoal e testes.
+  Se o app for divulgado ou cobrado, troque por um provedor de mapas com plano comercial.

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1318">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="leaflet.css">
+<title>Percurso</title>
+<style>
+:root{--bg:#0f1318;--card:#171c23;--line:#252c36;--txt:#eef1f5;--mut:#8b95a3;--acc:#2dd4a8;--acc2:#1aa883;--red:#ef5350;--yel:#f5b83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+header .sp{flex:1}
+header button.link{background:none;border:0;color:var(--acc);font-size:15px;padding:6px 0}
+main{flex:1;overflow-y:auto;padding:18px}
+.view{display:none}.view.on{display:block}
+.btn{border:0;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;width:100%;color:#06231b;background:var(--acc)}
+.btn:active{background:var(--acc2)}
+.btn.sec{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn.yel{background:var(--yel);color:#2a1c00}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-variant-numeric:tabular-nums;font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{text-align:center}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--mut);margin-top:2px}
+.timer{font-size:64px;text-align:center;margin:6px 0 2px;font-variant-numeric:tabular-nums;font-weight:700}
+.dist{font-size:20px;text-align:center;color:var(--mut);margin-bottom:14px}
+canvas.route{width:100%;aspect-ratio:1/1;background:#11161c;border:1px solid var(--line);border-radius:16px;display:block}
+.gps{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut)}
+.dot.ok{background:var(--acc)}.dot.mid{background:var(--yel)}.dot.bad{background:var(--red)}
+.item{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
+.item .t{font-weight:600}.item .s{font-size:13px;color:var(--mut);margin-top:2px}
+.item .d{margin-left:auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sec-title{font-size:13px;color:var(--mut);margin:22px 0 10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;font-size:12px}
+.empty{color:var(--mut);text-align:center;padding:30px 10px;line-height:1.5}
+.note{font-size:13px;color:var(--mut);line-height:1.5;margin-top:10px}
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.map{width:100%;aspect-ratio:1/1;background:#11161c}
+.leaflet-container{background:#11161c;font-family:inherit}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(15,19,24,.7)!important;color:#aab3bf!important}
+.leaflet-control-attribution a{color:#aab3bf!important}
+.mapbtns{position:absolute;right:10px;top:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{border:1px solid rgba(255,255,255,.14);background:rgba(15,19,24,.82);color:var(--txt);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
+.mapbtns button.on{color:var(--acc);border-color:var(--acc)}
+.me{width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 0 0 0 rgba(45,212,168,.55);animation:pulse 1.7s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(45,212,168,0)}100%{box-shadow:0 0 0 0 rgba(45,212,168,0)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b3441;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88%;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Percurso</h1><span class="sp"></span>
+  <button class="link" id="back" style="display:none">Voltar</button>
+</header>
+<main>
+
+<!-- INICIO -->
+<section class="view on" id="v-home">
+  <div class="panel" style="margin-bottom:14px">
+    <div class="gps"><span class="dot" id="gpsDotH"></span><span id="gpsTxtH">GPS desligado</span></div>
+    <div style="height:12px"></div>
+    <button class="btn" id="btnStart">Iniciar corrida</button>
+    <div class="note">Mantenha o app aberto durante a corrida. A tela fica acesa sozinha enquanto grava.</div>
+  </div>
+  <div id="resumeBox" style="display:none;margin-bottom:14px" class="panel">
+    <div style="font-weight:600;margin-bottom:6px">Corrida não finalizada</div>
+    <div class="note" style="margin:0 0 12px" id="resumeInfo"></div>
+    <div class="row"><button class="btn sec" id="btnDiscard">Descartar</button><button class="btn yel" id="btnSaveDraft">Salvar</button></div>
+  </div>
+  <div class="grid3 panel" style="margin-bottom:6px" id="totals"></div>
+  <div class="sec-title">Corridas salvas</div>
+  <div id="list"></div>
+</section>
+
+<!-- GRAVANDO -->
+<section class="view" id="v-rec">
+  <div class="gps" style="margin-bottom:6px"><span class="dot" id="gpsDot"></span><span id="gpsTxt">Procurando sinal...</span></div>
+  <div class="timer" id="timer">00:00</div>
+  <div class="dist"><span class="big" id="dist" style="color:var(--txt)">0,00</span> km</div>
+  <div class="grid3 panel" style="margin-bottom:14px">
+    <div class="stat"><div class="v" id="pace">--:--</div><div class="l">ritmo atual (min/km)</div></div>
+    <div class="stat"><div class="v" id="avg">--:--</div><div class="l">ritmo médio</div></div>
+    <div class="stat"><div class="v" id="spd">0,0</div><div class="l">km/h</div></div>
+  </div>
+  <div class="mapbox"><div class="map" id="liveMap"></div><div class="mapbtns"><button id="btnLayerL">Mapa</button><button id="btnFollow" class="on">Seguir</button></div></div>
+  <div style="height:14px"></div>
+  <div class="row" id="recBtns">
+    <button class="btn yel" id="btnPause">Pausar</button>
+    <button class="btn red" id="btnStop">Finalizar</button>
+  </div>
+</section>
+
+<!-- DETALHE -->
+<section class="view" id="v-det">
+  <div class="sec-title" style="margin-top:0" id="detDate"></div>
+  <div class="grid3 panel" style="margin-bottom:14px">
+    <div class="stat"><div class="v" id="dDist">0</div><div class="l">km</div></div>
+    <div class="stat"><div class="v" id="dTime">0</div><div class="l">tempo</div></div>
+    <div class="stat"><div class="v" id="dPace">0</div><div class="l">ritmo médio</div></div>
+  </div>
+  <div class="mapbox"><div class="map" id="detMap"></div><div class="mapbtns"><button id="btnLayerD">Mapa</button></div></div>
+  <div style="height:14px"></div>
+  <button class="btn" id="btnShare">Compartilhar imagem do percurso</button>
+  <div style="height:10px"></div>
+  <div class="row"><button class="btn sec" id="btnGpx">Exportar GPX</button><button class="btn sec" id="btnDel" style="color:var(--red)">Excluir</button></div>
+  <div class="sec-title">Parciais por km</div>
+  <div class="panel"><table><thead><tr><th>Km</th><th>Tempo</th><th>Ritmo</th></tr></thead><tbody id="splits"></tbody></table></div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="leaflet.js"></script>
+<script>
+"use strict";
+/* ============ utilidades ============ */
+const $ = id => document.getElementById(id);
+const R = 6371000;
+const rad = d => d * Math.PI / 180;
+function hav(a, b){
+  const dLat = rad(b[0]-a[0]), dLon = rad(b[1]-a[1]);
+  const x = Math.sin(dLat/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+const p2 = n => String(n).padStart(2,"0");
+function fmtTime(s){
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h>0 ? `${h}:${p2(m)}:${p2(x)}` : `${p2(m)}:${p2(x)}`;
+}
+function fmtPace(secPerKm){
+  if(!isFinite(secPerKm) || secPerKm<=0 || secPerKm>3600) return "--:--";
+  const m = Math.floor(secPerKm/60), s = Math.round(secPerKm%60);
+  return s===60 ? `${m+1}:00` : `${m}:${p2(s)}`;
+}
+const fmtKm = m => (m/1000).toFixed(2).replace(".",",");
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.remove("on"),2600); }
+function fmtDate(ts){
+  const d = new Date(ts);
+  const dias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+  return `${dias[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} às ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+}
+function periodo(ts){
+  const h = new Date(ts).getHours();
+  return h<12 ? "Corrida da manhã" : h<18 ? "Corrida da tarde" : "Corrida da noite";
+}
+
+/* ============ armazenamento (IndexedDB) ============ */
+const DB = {
+  db:null,
+  open(){ return new Promise((ok,err)=>{
+    const r = indexedDB.open("percurso",1);
+    r.onupgradeneeded = () => r.result.createObjectStore("runs",{keyPath:"id"});
+    r.onsuccess = () => { this.db=r.result; ok(); };
+    r.onerror = () => err(r.error);
+  });},
+  tx(mode){ return this.db.transaction("runs",mode).objectStore("runs"); },
+  put(run){ return new Promise((ok,err)=>{ const q=this.tx("readwrite").put(run); q.onsuccess=()=>ok(); q.onerror=()=>err(q.error); }); },
+  del(id){ return new Promise((ok,err)=>{ const q=this.tx("readwrite").delete(id); q.onsuccess=()=>ok(); q.onerror=()=>err(q.error); }); },
+  all(){ return new Promise((ok,err)=>{ const q=this.tx("readonly").getAll(); q.onsuccess=()=>ok(q.result.sort((a,b)=>b.start-a.start)); q.onerror=()=>err(q.error); }); }
+};
+
+/* ============ gravação ============ */
+const MAX_ACC = 30;       // ignora pontos com precisão pior que 30 m
+const MAX_SPEED = 12;     // m/s (43 km/h): acima disso é salto de GPS
+const MIN_STEP = 3;       // ignora movimentos menores que 3 m (parado)
+const DRAFT_KEY = "percurso.rascunho";
+
+const S = { rec:false, paused:false, watch:null, wake:null, tick:null,
+  start:0, pausedAt:0, pausedTotal:0, pts:[], dist:0, last:null, acc:null, seg:0 };
+
+function elapsed(){
+  if(!S.start) return 0;
+  const end = S.paused ? S.pausedAt : Date.now();
+  return (end - S.start - S.pausedTotal) / 1000;
+}
+function setGps(acc){
+  S.acc = acc;
+  const cls = acc==null ? "" : acc<=12 ? "ok" : acc<=MAX_ACC ? "mid" : "bad";
+  const txt = acc==null ? "Procurando sinal..." : acc<=12 ? `GPS bom (±${Math.round(acc)} m)` : acc<=MAX_ACC ? `GPS regular (±${Math.round(acc)} m)` : `GPS fraco (±${Math.round(acc)} m)`;
+  for(const [d,t] of [["gpsDot","gpsTxt"],["gpsDotH","gpsTxtH"]]){ $(d).className="dot "+cls; $(t).textContent = txt; }
+}
+function onPos(p){
+  const c = p.coords;
+  setGps(c.accuracy);
+  if(S.rec && c.accuracy <= 100) setMe([c.latitude, c.longitude]);
+  if(!S.rec || S.paused) return;
+  if(c.accuracy > MAX_ACC) return;
+  const pt = [c.latitude, c.longitude];
+  const t = p.timestamp || Date.now();
+  if(S.last){
+    const d = hav(S.last.ll, pt), dt = (t - S.last.t)/1000;
+    if(d < MIN_STEP) return;
+    if(dt > 0 && d/dt > MAX_SPEED) return;
+    S.dist += d;
+  }
+  S.last = {ll:pt, t};
+  S.pts.push([t, +pt[0].toFixed(6), +pt[1].toFixed(6), Math.round(c.accuracy), S.seg]);
+}
+function onErr(e){
+  const m = {1:"Permissão de localização negada. Libere nas configurações do navegador.",2:"Sem sinal de GPS.",3:"GPS demorou a responder."}[e.code] || "Erro no GPS.";
+  toast(m); setGps(null);
+}
+async function lockScreen(){
+  try{ if("wakeLock" in navigator) S.wake = await navigator.wakeLock.request("screen"); }catch(e){}
+}
+document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible" && S.rec && !S.paused) lockScreen(); });
+
+function startWatch(){
+  if(!("geolocation" in navigator)){ toast("Este aparelho não tem GPS no navegador."); return false; }
+  S.watch = navigator.geolocation.watchPosition(onPos, onErr, {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+  return true;
+}
+function stopWatch(){ if(S.watch!=null){ navigator.geolocation.clearWatch(S.watch); S.watch=null; } }
+
+function startRun(){
+  if(!startWatch()) return;
+  Object.assign(S, {rec:true, paused:false, start:Date.now(), pausedAt:0, pausedTotal:0, pts:[], dist:0, last:null, seg:0});
+  lockScreen();
+  show("rec"); $("btnPause").textContent="Pausar";
+  MAP.me = null; initLiveMap();
+  S.tick = setInterval(tickUI, 1000); tickUI();
+}
+function pauseResume(){
+  if(!S.paused){
+    S.paused = true; S.pausedAt = Date.now(); $("btnPause").textContent="Continuar";
+  } else {
+    S.pausedTotal += Date.now() - S.pausedAt; S.paused = false; S.last = null; S.seg++; $("btnPause").textContent="Pausar"; lockScreen();
+  }
+}
+let recentPace = [];
+function tickUI(){
+  const el = elapsed();
+  $("timer").textContent = fmtTime(el);
+  $("dist").textContent = fmtKm(S.dist);
+  $("avg").textContent = S.dist>20 ? fmtPace(el/(S.dist/1000)) : "--:--";
+  // ritmo atual: ultimos ~25 s
+  const now = Date.now(), win = S.pts.filter(p=>now-p[0] <= 25000);
+  let pace = "--:--", spd = 0;
+  if(!S.paused && win.length>=2){
+    let d=0; for(let i=1;i<win.length;i++) d += hav([win[i-1][1],win[i-1][2]],[win[i][1],win[i][2]]);
+    const dt = (win[win.length-1][0]-win[0][0])/1000;
+    if(dt>3 && d>5){ pace = fmtPace(dt/(d/1000)); spd = d/dt*3.6; }
+  }
+  $("pace").textContent = pace; $("spd").textContent = spd.toFixed(1).replace(".",",");
+  if(MAP.live) drawRouteOnMap(MAP.live, S.pts);
+  if(S.pts.length && S.pts.length%10===0) saveDraft();
+}
+function saveDraft(){
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({start:S.start, pausedTotal:S.pausedTotal, pausedAt:S.paused?S.pausedAt:0, pts:S.pts, dist:S.dist, at:Date.now()})); }catch(e){}
+}
+function buildRun(){
+  const secs = elapsed();
+  return { id: S.start, start: S.start, secs: Math.round(secs), dist: Math.round(S.dist), pts: S.pts.slice() };
+}
+async function finishRun(){
+  if(S.paused===false) pauseResume();       // congela o relógio
+  const run = buildRun();
+  clearInterval(S.tick); stopWatch(); S.rec=false;
+  try{ S.wake && S.wake.release(); }catch(e){} S.wake=null;
+  localStorage.removeItem(DRAFT_KEY);
+  if(run.dist < 20){ toast("Corrida muito curta, não foi salva."); show("home"); return; }
+  await DB.put(run);
+  toast("Corrida salva");
+  openDetail(run);
+}
+
+/* ============ mapas (Leaflet) ============ */
+const LAYERS = {
+  dark:{name:"Escuro", url:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", opt:{subdomains:"abcd", maxZoom:20, attribution:"&copy; OpenStreetMap &copy; CARTO"},
+        shot:(z,x,y)=>`https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`, credit:"© OpenStreetMap © CARTO"},
+  rua:{name:"Ruas", url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png", opt:{maxZoom:19, attribution:"&copy; OpenStreetMap"},
+        shot:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, credit:"© OpenStreetMap"},
+  sat:{name:"Satélite", url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", opt:{maxZoom:19, attribution:"Esri, Maxar, Earthstar Geographics"},
+        shot:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, credit:"Esri, Maxar, Earthstar Geographics"}
+};
+const ORDER = ["dark","rua","sat"];
+const MAP = { live:null, det:null, me:null, follow:true, centered:false,
+  layer: (()=>{ try{ const l=localStorage.getItem("percurso.layer"); return LAYERS[l]?l:"dark"; }catch(e){ return "dark"; } })() };
+
+function makeMap(el){
+  const m = L.map(el, {zoomControl:false, attributionControl:true, preferCanvas:true});
+  m.attributionControl.setPrefix(false);
+  m.setView([-14.2,-51.9], 4);
+  m._tl = L.tileLayer(LAYERS[MAP.layer].url, LAYERS[MAP.layer].opt).addTo(m);
+  return m;
+}
+function applyLayer(){
+  for(const m of [MAP.live, MAP.det]) if(m){ m.removeLayer(m._tl); m._tl = L.tileLayer(LAYERS[MAP.layer].url, LAYERS[MAP.layer].opt).addTo(m); }
+}
+function nextLayer(){
+  MAP.layer = ORDER[(ORDER.indexOf(MAP.layer)+1) % ORDER.length];
+  try{ localStorage.setItem("percurso.layer", MAP.layer); }catch(e){}
+  applyLayer(); toast("Mapa: " + LAYERS[MAP.layer].name);
+}
+function segsOf(pts){
+  const segs=[]; let cur=null, sg=null;
+  for(const p of pts){ const k=p[4]||0; if(k!==sg){ cur=[]; segs.push(cur); sg=k; } cur.push([p[1],p[2]]); }
+  return segs;
+}
+function drawRouteOnMap(m, pts, o={}){
+  if(m._route) m.removeLayer(m._route);
+  const g = L.layerGroup(), segs = segsOf(pts);
+  if(pts.length>=2){
+    const base = {lineCap:"round", lineJoin:"round", interactive:false};
+    g.addLayer(L.polyline(segs,{...base, color:"#000", opacity:.45, weight:10}));
+    g.addLayer(L.polyline(segs,{...base, color:"#2dd4a8", opacity:1, weight:5}));
+  }
+  if(o.markers && pts.length>=2){
+    const a=pts[0], b=pts[pts.length-1];
+    g.addLayer(L.circleMarker([a[1],a[2]],{radius:8, color:"#0f1318", weight:3, fillColor:"#ffffff", fillOpacity:1, interactive:false}));
+    g.addLayer(L.circleMarker([b[1],b[2]],{radius:8, color:"#0f1318", weight:3, fillColor:"#ef5350", fillOpacity:1, interactive:false}));
+  }
+  g.addTo(m); m._route = g;
+  if(o.fit && pts.length>=2){
+    m.fitBounds(L.latLngBounds(pts.map(p=>[p[1],p[2]])), {padding:[40,40], maxZoom:18});
+  }
+}
+function setMe(ll){
+  MAP.me = ll;
+  if(!MAP.live) return;
+  if(!MAP.live._me) MAP.live._me = L.marker(ll,{icon:L.divIcon({className:"", html:'<div class="me"></div>', iconSize:[20,20], iconAnchor:[10,10]}), interactive:false, keyboard:false}).addTo(MAP.live);
+  else MAP.live._me.setLatLng(ll);
+  if(!MAP.centered){ MAP.live.setView(ll, 17, {animate:false}); MAP.centered=true; }
+  else if(MAP.follow) MAP.live.panTo(ll, {animate:true, duration:.8});
+}
+function initLiveMap(){
+  if(!MAP.live){
+    MAP.live = makeMap($("liveMap"));
+    MAP.live.on("dragstart", () => { MAP.follow=false; $("btnFollow").classList.remove("on"); });
+  } else if(MAP.live._me){ MAP.live.removeLayer(MAP.live._me); MAP.live._me=null; }
+  if(MAP.live._route){ MAP.live.removeLayer(MAP.live._route); MAP.live._route=null; }
+  MAP.follow=true; MAP.centered=false; $("btnFollow").classList.add("on");
+  setTimeout(()=>{ MAP.live.invalidateSize(); if(MAP.me) setMe(MAP.me); }, 50);
+}
+
+/* ============ desenho do percurso ============ */
+function project(pts, w, h, pad){  // pts: [lat, lon, seg]
+  const lat0 = pts.reduce((a,p)=>a+p[0],0)/pts.length, k = Math.cos(rad(lat0));
+  const xy = pts.map(p => [p[1]*k, -p[0]]);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  xy.forEach(p=>{ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); });
+  const bw = Math.max(x1-x0,1e-6), bh = Math.max(y1-y0,1e-6);
+  const s = Math.min((w-2*pad)/bw, (h-2*pad)/bh);
+  const ox = (w - bw*s)/2 - x0*s, oy = (h - bh*s)/2 - y0*s;
+  return xy.map(p => [p[0]*s+ox, p[1]*s+oy]);
+}
+function drawRoute(cv, pts, o={}){
+  const ctx = cv.getContext("2d"), w = cv.width, h = cv.height;
+  ctx.clearRect(0,0,w,h);
+  if(!o.transparent){ ctx.fillStyle = o.bg || "#11161c"; ctx.fillRect(0,0,w,h); }
+  if(pts.length < 2){
+    if(!o.transparent){ ctx.fillStyle="#8b95a3"; ctx.font=`${Math.round(w*.035)}px system-ui`; ctx.textAlign="center"; ctx.fillText(o.live?"O percurso aparece aqui quando você começar a andar":"Sem trajeto",w/2,h/2); }
+    return;
+  }
+  const pad = o.pad || w*0.1, q = project(pts, w, h, pad), lw = o.lw || Math.max(4, w*0.012);
+  ctx.lineJoin="round"; ctx.lineCap="round";
+  if(o.glow){ ctx.strokeStyle="rgba(45,212,168,.22)"; ctx.lineWidth=lw*3.2; path(ctx,q,pts); ctx.stroke(); }
+  ctx.strokeStyle = o.color || "#2dd4a8"; ctx.lineWidth = lw; path(ctx,q,pts); ctx.stroke();
+  const a=q[0], b=q[q.length-1], r=lw*1.5;
+  ctx.fillStyle="#ffffff"; ctx.strokeStyle="#0f1318"; ctx.lineWidth=lw*.6;
+  dot(ctx,a,r,"#ffffff"); dot(ctx,b,r,"#ef5350");
+}
+function path(ctx,q,pts){ ctx.beginPath(); ctx.moveTo(q[0][0],q[0][1]); for(let i=1;i<q.length;i++){ if((pts[i][2]||0)!==(pts[i-1][2]||0)) ctx.moveTo(q[i][0],q[i][1]); else ctx.lineTo(q[i][0],q[i][1]); } }
+function dot(ctx,p,r,c){ ctx.beginPath(); ctx.arc(p[0],p[1],r,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); ctx.strokeStyle="#0f1318"; ctx.lineWidth=r*.45; ctx.stroke(); }
+
+/* ============ parciais por km ============ */
+function splitsOk(run){
+  const out=[]; let acc=0, next=1000, tPrev=null, prev=null, skip=0;
+  for(const p of run.pts){
+    const ll=[p[1],p[2]], t=p[0], seg=p[4]||0;
+    if(tPrev===null) tPrev=t;
+    if(prev){
+      if(seg!==prev.seg){ skip += t - prev.t; }          // pausa: nao conta distancia nem tempo
+      else{
+        const d=hav(prev.ll,ll);
+        while(d>0 && acc+d>=next){
+          const f=(next-acc)/d, tk=prev.t+(t-prev.t)*f;
+          out.push({km:out.length+1, secs:(tk-tPrev-skip)/1000});
+          tPrev=tk; skip=0; next+=1000;
+        }
+        acc+=d;
+      }
+    }
+    prev={ll,t,seg};
+  }
+  const rest = acc - out.length*1000;
+  if(rest>=100 && prev) out.push({km:out.length+1, partial:rest, secs:(prev.t-tPrev-skip)/1000});
+  return out;
+}
+
+/* ============ telas ============ */
+const views = {home:"v-home", rec:"v-rec", det:"v-det"};
+let cur = null;
+function show(v){
+  for(const k in views) $(views[k]).classList.toggle("on", k===v);
+  $("back").style.display = v==="det" ? "" : "none";
+  $("title").textContent = v==="rec" ? "Gravando" : v==="det" ? "Corrida" : "Percurso";
+  if(v==="home") renderHome();
+  $("v-" + (v)).scrollTop = 0; document.querySelector("main").scrollTop = 0;
+}
+async function renderHome(){
+  const runs = await DB.all();
+  const tot = runs.reduce((a,r)=>({d:a.d+r.dist,t:a.t+r.secs}),{d:0,t:0});
+  $("totals").innerHTML = `
+    <div class="stat"><div class="v">${runs.length}</div><div class="l">corridas</div></div>
+    <div class="stat"><div class="v">${(tot.d/1000).toFixed(1).replace(".",",")}</div><div class="l">km no total</div></div>
+    <div class="stat"><div class="v">${fmtTime(tot.t)}</div><div class="l">tempo total</div></div>`;
+  $("list").innerHTML = runs.length ? "" : `<div class="empty">Nenhuma corrida salva ainda.<br>Toque em Iniciar corrida e saia para correr.</div>`;
+  runs.forEach(r => {
+    const e = document.createElement("div"); e.className="item";
+    e.innerHTML = `<div><div class="t">${periodo(r.start)}</div><div class="s">${fmtDate(r.start)} · ${fmtTime(r.secs)} · ${fmtPace(r.secs/(r.dist/1000))}/km</div></div><div class="d">${fmtKm(r.dist)}<span style="font-size:12px;color:var(--mut)"> km</span></div>`;
+    e.onclick = () => openDetail(r); $("list").appendChild(e);
+  });
+}
+function openDetail(run){
+  cur = run; show("det");
+  $("detDate").textContent = fmtDate(run.start);
+  $("dDist").textContent = fmtKm(run.dist);
+  $("dTime").textContent = fmtTime(run.secs);
+  $("dPace").textContent = fmtPace(run.secs/(run.dist/1000));
+  if(!MAP.det) MAP.det = makeMap($("detMap"));
+  setTimeout(()=>{ MAP.det.invalidateSize(); drawRouteOnMap(MAP.det, run.pts, {fit:true, markers:true}); }, 60);
+  const sp = splitsOk(run);
+  $("splits").innerHTML = sp.length ? sp.map(s => {
+    const label = s.partial ? (s.partial/1000).toFixed(2).replace(".",",") : s.km;
+    const pace = s.partial ? s.secs/(s.partial/1000) : s.secs;
+    return `<tr><td>${label}</td><td>${fmtTime(s.secs)}</td><td>${fmtPace(pace)}</td></tr>`;
+  }).join("") : `<tr><td colspan="3" style="text-align:center;color:var(--mut)">Corrida menor que 1 km</td></tr>`;
+}
+
+/* ============ imagem para compartilhar ============ */
+const mercX=(lon,z)=>(lon+180)/360*256*2**z;
+const mercY=(lat,z)=>{ const r=rad(lat); return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256*2**z; };
+function loadTile(url){
+  return new Promise(res=>{
+    const im=new Image(); im.crossOrigin="anonymous";
+    const t=setTimeout(()=>res(null), 9000);
+    im.onload=()=>{ clearTimeout(t); res(im); };
+    im.onerror=()=>{ clearTimeout(t); res(null); };
+    im.src=url;
+  });
+}
+/* monta o mapa de fundo da imagem de compartilhar; devolve null se os mapas nao carregarem */
+async function mapArea(run, W, H, pad, key){
+  const pts=run.pts; if(pts.length<2) return null;
+  const lats=pts.map(p=>p[1]), lons=pts.map(p=>p[2]);
+  const minLat=Math.min(...lats), maxLat=Math.max(...lats), minLon=Math.min(...lons), maxLon=Math.max(...lons);
+  let z=18;
+  for(; z>1; z--){
+    const w=mercX(maxLon,z)-mercX(minLon,z), h=mercY(minLat,z)-mercY(maxLat,z);
+    if(w<=W-2*pad && h<=H-2*pad) break;
+  }
+  const cx=(mercX(minLon,z)+mercX(maxLon,z))/2, cy=(mercY(minLat,z)+mercY(maxLat,z))/2;
+  const left=cx-W/2, top=cy-H/2, n=2**z;
+  const tx0=Math.floor(left/256), tx1=Math.floor((left+W)/256), ty0=Math.floor(top/256), ty1=Math.floor((top+H)/256);
+  const jobs=[];
+  for(let ty=ty0; ty<=ty1; ty++) for(let tx=tx0; tx<=tx1; tx++){
+    if(ty<0||ty>=n) continue;
+    const xi=((tx%n)+n)%n;
+    jobs.push(loadTile(LAYERS[key].shot(z,xi,ty)).then(im=>({im,tx,ty})));
+  }
+  const tiles=await Promise.all(jobs), okN=tiles.filter(t=>t.im).length;
+  if(!jobs.length || okN < jobs.length*0.6) return null;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const c=cv.getContext("2d");
+  c.fillStyle="#11161c"; c.fillRect(0,0,W,H);
+  tiles.forEach(t=>{ if(t.im) c.drawImage(t.im, Math.round(t.tx*256-left), Math.round(t.ty*256-top), 256, 256); });
+  if(key!=="dark"){ c.fillStyle="rgba(10,14,19,.22)"; c.fillRect(0,0,W,H); }
+  const q=pts.map(p=>[mercX(p[2],z)-left, mercY(p[1],z)-top, p[4]||0]);
+  const stroke=(col,lw)=>{ c.strokeStyle=col; c.lineWidth=lw; c.lineJoin="round"; c.lineCap="round"; c.beginPath(); c.moveTo(q[0][0],q[0][1]);
+    for(let i=1;i<q.length;i++){ if(q[i][2]!==q[i-1][2]) c.moveTo(q[i][0],q[i][1]); else c.lineTo(q[i][0],q[i][1]); } c.stroke(); };
+  stroke("rgba(0,0,0,.5)",17); stroke("#2dd4a8",9);
+  const mark=(p,col)=>{ c.beginPath(); c.arc(p[0],p[1],15,0,Math.PI*2); c.fillStyle=col; c.fill(); c.lineWidth=6; c.strokeStyle="#0f1318"; c.stroke(); };
+  mark(q[0],"#ffffff"); mark(q[q.length-1],"#ef5350");
+  c.font="500 20px system-ui, sans-serif"; c.textAlign="right";
+  const cr=LAYERS[key].credit, tw=c.measureText(cr).width;
+  c.fillStyle="rgba(15,19,24,.7)"; c.fillRect(W-tw-22,H-34,tw+22,34);
+  c.fillStyle="#c5ccd6"; c.fillText(cr, W-10, H-11);
+  return cv;
+}
+async function shareCanvas(run){
+  const W=1080, H=1350, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const c=cv.getContext("2d");
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#121821"); g.addColorStop(1,"#0b0f14");
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.fillStyle="#8b95a3"; c.font="500 34px system-ui, sans-serif"; c.textAlign="left";
+  c.fillText(fmtDate(run.start).replace(" às "," · "), 70, 100);
+  c.fillStyle="#eef1f5"; c.font="700 54px system-ui, sans-serif"; c.fillText(periodo(run.start), 70, 170);
+  const AW=940, AH=700;
+  let area = null;
+  try{ area = await mapArea(run, AW, AH, 80, MAP.layer); }catch(e){ area=null; }
+  if(area){
+    c.save(); c.beginPath(); c.roundRect ? c.roundRect(70,220,AW,AH,28) : c.rect(70,220,AW,AH); c.clip(); c.drawImage(area,70,220); c.restore();
+  } else {
+    const a2=document.createElement("canvas"); a2.width=AW; a2.height=AH;
+    drawRoute(a2, run.pts.map(p=>[p[1],p[2],p[4]||0]), {transparent:true, glow:true, lw:10, pad:60});
+    c.drawImage(a2, 70, 220);
+  }
+  const y=1010, cols=[["DISTÂNCIA",fmtKm(run.dist)+" km"],["TEMPO",fmtTime(run.secs)],["RITMO",fmtPace(run.secs/(run.dist/1000))+" /km"]];
+  cols.forEach((s,i)=>{
+    const x=70+i*320;
+    c.fillStyle="#8b95a3"; c.font="500 28px system-ui, sans-serif"; c.fillText(s[0],x,y);
+    c.fillStyle="#eef1f5"; c.font="700 64px system-ui, sans-serif"; c.fillText(s[1],x,y+80);
+  });
+  c.strokeStyle="#252c36"; c.lineWidth=2; c.beginPath(); c.moveTo(70,960); c.lineTo(1010,960); c.stroke();
+  c.fillStyle="#2dd4a8"; c.font="700 36px system-ui, sans-serif"; c.fillText("Percurso", 70, 1270);
+  return cv;
+}
+async function shareImage(){
+  if(!cur) return;
+  toast("Gerando imagem...");
+  const cv = await shareCanvas(cur);
+  const blob = await new Promise(r => cv.toBlob(r, "image/png"));
+  const file = new File([blob], `percurso-${new Date(cur.start).toISOString().slice(0,10)}.png`, {type:"image/png"});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Minha corrida"}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
+  toast("Imagem baixada");
+}
+
+/* ============ GPX ============ */
+function exportGpx(){
+  if(!cur) return;
+  let segN = null, pts = "";
+  cur.pts.forEach(p => { const sg = p[4]||0; if(sg!==segN){ if(segN!==null) pts += "</trkseg><trkseg>\n"; segN=sg; } pts += `<trkpt lat="${p[1]}" lon="${p[2]}"><time>${new Date(p[0]).toISOString()}</time></trkpt>\n`; });
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Percurso" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${periodo(cur.start)} ${new Date(cur.start).toISOString().slice(0,10)}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>`;
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));
+  a.download=`percurso-${new Date(cur.start).toISOString().slice(0,10)}.gpx`; a.click();
+}
+
+/* ============ eventos ============ */
+$("btnStart").onclick = startRun;
+$("btnPause").onclick = pauseResume;
+$("btnStop").onclick = () => { if(confirm("Finalizar e salvar a corrida?")) finishRun(); };
+$("back").onclick = () => show("home");
+$("btnShare").onclick = shareImage;
+$("btnLayerL").onclick = nextLayer;
+$("btnLayerD").onclick = nextLayer;
+$("btnFollow").onclick = () => { MAP.follow=true; $("btnFollow").classList.add("on"); if(MAP.me && MAP.live) MAP.live.setView(MAP.me, Math.max(MAP.live.getZoom(),16), {animate:true}); };
+$("btnGpx").onclick = exportGpx;
+$("btnDel").onclick = async () => { if(confirm("Excluir esta corrida?")){ await DB.del(cur.id); show("home"); toast("Corrida excluída"); } };
+$("btnDiscard").onclick = () => { localStorage.removeItem(DRAFT_KEY); $("resumeBox").style.display="none"; };
+$("btnSaveDraft").onclick = async () => {
+  const d = JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); if(!d) return;
+  const end = d.pausedAt || d.at;
+  const run = {id:d.start, start:d.start, secs:Math.round((end-d.start-d.pausedTotal)/1000), dist:Math.round(d.dist), pts:d.pts};
+  localStorage.removeItem(DRAFT_KEY); $("resumeBox").style.display="none";
+  if(run.dist<20){ toast("Rascunho muito curto, descartado."); return; }
+  await DB.put(run); openDetail(run);
+};
+window.addEventListener("beforeunload", e => { if(S.rec){ saveDraft(); e.preventDefault(); e.returnValue=""; } });
+
+(async function init(){
+  await DB.open();
+  const d = JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");
+  if(d && d.pts && d.pts.length>1){
+    $("resumeBox").style.display="";
+    $("resumeInfo").textContent = `${fmtDate(d.start)} · ${fmtKm(d.dist)} km. O app foi fechado antes de finalizar.`;
+  }
+  show("home");
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
