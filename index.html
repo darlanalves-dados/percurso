@@ -394,13 +394,19 @@ async function finishRun(){
 }
 
 /* ============ mapas (Leaflet) ============ */
+const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
+const esriUrl=(svc)=>`${ESRI}${svc}/MapServer/tile/{z}/{y}/{x}`;
+const esriShot=(svc)=>(z,x,y)=>`${ESRI}${svc}/MapServer/tile/${z}/${y}/${x}`;
+/* nz = maior zoom com dados reais. Acima disso o Leaflet estica o ultimo tile (a Esri devolve um tile cinza "Map data not yet available") */
 const LAYERS = {
-  dark:{name:"Escuro", url:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", opt:{subdomains:"abcd", maxZoom:20, attribution:"&copy; OpenStreetMap &copy; CARTO"},
-        shot:(z,x,y)=>`https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`, credit:"© OpenStreetMap © CARTO"},
-  rua:{name:"Ruas", url:"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", opt:{subdomains:"abcd", maxZoom:20, attribution:"&copy; OpenStreetMap &copy; CARTO"},
-        shot:(z,x,y)=>`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`, credit:"© OpenStreetMap © CARTO"},
-  sat:{name:"Satélite", url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", opt:{maxZoom:19, attribution:"Esri, Maxar, Earthstar Geographics"},
-        shot:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, credit:"Esri, Maxar, Earthstar Geographics"}
+  dark:{name:"Escuro", url:esriUrl("Canvas/World_Dark_Gray_Base"), ref:esriUrl("Canvas/World_Dark_Gray_Reference"),
+        opt:{maxZoom:19, maxNativeZoom:16, attribution:"Esri, HERE, Garmin, &copy; OpenStreetMap"},
+        shot:esriShot("Canvas/World_Dark_Gray_Base"), shotRef:esriShot("Canvas/World_Dark_Gray_Reference"), nz:16, credit:"Esri, HERE, Garmin, © OpenStreetMap"},
+  rua:{name:"Ruas", url:esriUrl("World_Street_Map"),
+        opt:{maxZoom:19, maxNativeZoom:17, attribution:"Esri, HERE, Garmin, &copy; OpenStreetMap"},
+        shot:esriShot("World_Street_Map"), nz:17, credit:"Esri, HERE, Garmin, © OpenStreetMap"},
+  sat:{name:"Satélite", url:esriUrl("World_Imagery"), opt:{maxZoom:19, maxNativeZoom:18, attribution:"Esri, Maxar, Earthstar Geographics"},
+        shot:esriShot("World_Imagery"), nz:18, credit:"Esri, Maxar, Earthstar Geographics"}
 };
 const ORDER = ["dark","rua","sat"];
 const MAP = { live:null, det:null, me:null, follow:true, centered:false,
@@ -415,14 +421,22 @@ function makeMap(el){
 }
 function setTL(m){
   if(m._tl) m.removeLayer(m._tl);
-  m._tOk=0; m._tErr=0;
-  const tl = L.tileLayer(LAYERS[MAP.layer].url, LAYERS[MAP.layer].opt);
+  if(m._tr) m.removeLayer(m._tr);
+  m._tr=null; m._tOk=0; m._tErr=0;
+  const cfg=LAYERS[MAP.layer];
+  const tl = L.tileLayer(cfg.url, Object.assign({zIndex:1}, cfg.opt));
   tl.on("tileload", () => { m._tOk++; });
   tl.on("tileerror", () => {
     m._tErr++;
-    if(m._tErr>=6 && m._tOk===0 && MAP.layer!=="dark"){ MAP.layer="dark"; applyLayer(); toast("Mapa não carregou, voltei para o escuro"); }
+    if(m._tErr>=6 && m._tOk===0){
+      if(MAP.layer!=="dark"){ MAP.layer="dark"; applyLayer(); toast("Mapa não carregou, voltei para o escuro"); }
+      else if(!m._tWarned){ m._tWarned=true; toast("Mapa não carregou, confira a internet"); }
+    }
   });
   tl.addTo(m); m._tl = tl;
+  if(cfg.ref){   // nomes de ruas e lugares por cima do mapa escuro
+    m._tr = L.tileLayer(cfg.ref, Object.assign({}, cfg.opt, {zIndex:2, attribution:"", opacity:.9})).addTo(m);
+  }
 }
 function applyLayer(){
   for(const m of [MAP.live, MAP.det]) if(m) setTL(m);
@@ -846,20 +860,24 @@ async function mapFull(run, W, H, reg, key){
     if(w<=reg.w && h<=reg.h) break;
   }
   const cx=(mercX(minLon,z)+mercX(maxLon,z))/2, cy=(mercY(minLat,z)+mercY(maxLat,z))/2;
-  const left=cx-(reg.x+reg.w/2), top=cy-(reg.y+reg.h/2), n=2**z;
-  const tx0=Math.floor(left/256), tx1=Math.floor((left+W)/256), ty0=Math.floor(top/256), ty1=Math.floor((top+H)/256);
+  const left=cx-(reg.x+reg.w/2), top=cy-(reg.y+reg.h/2);
+  const LY=LAYERS[key], zt=Math.min(z, LY.nz||18), kk=2**(z-zt), ts=256*kk, n=2**zt;   // zt: zoom dos tiles; kk: quanto cada tile e esticado
+  const tx0=Math.floor(left/ts), tx1=Math.floor((left+W)/ts), ty0=Math.floor(top/ts), ty1=Math.floor((top+H)/ts);
+  const wantRef = !!LY.shotRef && kk<=2;
   const jobs=[];
   for(let ty=ty0; ty<=ty1; ty++) for(let tx=tx0; tx<=tx1; tx++){
     if(ty<0||ty>=n) continue;
     const xi=((tx%n)+n)%n;
-    jobs.push(loadTile(LAYERS[key].shot(z,xi,ty)).then(im=>({im,tx,ty})));
+    jobs.push(Promise.all([loadTile(LY.shot(zt,xi,ty)), wantRef?loadTile(LY.shotRef(zt,xi,ty)):Promise.resolve(null)]).then(([im,rf])=>({im,rf,tx,ty})));
   }
   const tiles=await Promise.all(jobs), okN=tiles.filter(t=>t.im).length;
   if(!jobs.length || okN < jobs.length*0.6) return null;
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
   const c=cv.getContext("2d");
   c.fillStyle="#11161c"; c.fillRect(0,0,W,H);
-  tiles.forEach(t=>{ if(t.im) c.drawImage(t.im, Math.round(t.tx*256-left), Math.round(t.ty*256-top), 256, 256); });
+  tiles.forEach(t=>{ if(t.im){ const dx=Math.round(t.tx*ts-left), dy=Math.round(t.ty*ts-top);
+    c.drawImage(t.im, dx, dy, Math.ceil(ts), Math.ceil(ts));
+    if(t.rf){ c.globalAlpha=.9; c.drawImage(t.rf, dx, dy, Math.ceil(ts), Math.ceil(ts)); c.globalAlpha=1; } } });
   return {cv, proj:(lat,lon)=>[mercX(lon,z)-left, mercY(lat,z)-top]};
 }
 function elevGain(run){
