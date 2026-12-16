@@ -76,6 +76,13 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 #v-rec .mapbox{flex:1;min-height:130px;position:relative}
 #v-rec .map{position:absolute;inset:0;aspect-ratio:auto}
 #recBtns{margin-top:12px;flex:none}
+#btnDim{margin-left:auto;background:var(--panel2,#1b2129);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+#dim{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;color:#6f6f6f;user-select:none;-webkit-user-select:none;touch-action:none;text-align:center}
+#dim .t{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;color:#8a8a8a}
+#dim .d{font-size:34px;color:#6a6a6a;margin-top:4px}
+#dim .h{margin-top:48px;font-size:14px;color:#4d4d4d}
+#dim .bar{width:170px;height:4px;background:#1a1a1a;border-radius:4px;margin:10px auto 0;overflow:hidden}
+#dim .bar i{display:block;height:100%;width:0;background:#5a5a5a}
 #recBtns .btn{padding:20px 14px;font-size:19px}
 .proj{font-size:13px;color:var(--mut);text-align:center;margin:-2px 0 10px;min-height:17px}
 .fotobtn{display:block;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--acc);font-weight:600;margin-bottom:12px}
@@ -114,7 +121,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 
 <!-- GRAVANDO -->
 <section class="view" id="v-rec">
-  <div class="gps" style="margin-bottom:6px"><span class="dot" id="gpsDot"></span><span id="gpsTxt">Procurando sinal...</span></div>
+  <div class="gps" style="margin-bottom:6px;display:flex;width:100%"><span class="dot" id="gpsDot"></span><span id="gpsTxt">Procurando sinal...</span><button id="btnDim" type="button">Tela escura</button></div>
   <div class="timer" id="timer">00:00</div>
   <div class="dist"><span class="big" id="dist" style="color:var(--txt)">0,00</span> km</div>
   <div class="grid3 panel" id="recStats" style="margin-bottom:10px;padding:12px">
@@ -163,6 +170,12 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="sec-title">Cor do app</div>
   <div class="sw" id="cfgTema"></div>
   <div class="note">A cor vale para o app, para a imagem e para o vídeo de compartilhar.</div>
+  <div class="sec-title">Dicas para o GPS não parar</div>
+  <div class="note" style="line-height:1.5">
+    Deixe o Percurso aberto e a tela ligada durante a corrida. Se bloquear o celular ou abrir outro app, o navegador pausa o GPS e a corrida perde trechos. Para economizar bateria, use o botão <b>Tela escura</b> na gravação.<br><br>
+    <b>Samsung e Android:</b> em Configurações, Aplicativos, Chrome, Bateria, escolha "Sem restrições". Em Localização, deixe "Usar localização precisa" ligado.<br><br>
+    <b>iPhone:</b> use o Safari. Em Ajustes, Tela e Brilho, Bloqueio Automático, escolha "Nunca" enquanto corre, e em Privacidade, Serviços de Localização, Safari, ative "Localização precisa".
+  </div>
 </section>
 
 <!-- COMPARTILHAR -->
@@ -190,6 +203,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 <div class="toast" id="toast"></div>
 
 <script src="leaflet.js"></script>
+<div id="dim"><div class="t" id="dimT">00:00</div><div class="d"><span id="dimD">0,00</span> km</div><div class="h">Segure a tela por 1 segundo para sair<div class="bar"><i id="dimBar"></i></div></div></div>
 <script>
 "use strict";
 /* ============ utilidades ============ */
@@ -273,6 +287,7 @@ function setGps(acc){
 }
 function onPos(p){
   const c = p.coords;
+  S.lastFix = Date.now();
   setGps(c.accuracy);
   if(S.rec && c.accuracy <= 100) setMe([c.latitude, c.longitude]);
   if(!S.rec || S.paused) return;
@@ -295,7 +310,15 @@ function onErr(e){
 async function lockScreen(){
   try{ if("wakeLock" in navigator) S.wake = await navigator.wakeLock.request("screen"); }catch(e){}
 }
-document.addEventListener("visibilitychange", () => { if(document.visibilityState==="visible" && S.rec && !S.paused) lockScreen(); });
+document.addEventListener("visibilitychange", () => {
+  if(!S.rec) return;
+  if(document.visibilityState==="hidden"){ S.hiddenAt = Date.now(); return; }
+  const away = S.hiddenAt ? (Date.now()-S.hiddenAt)/1000 : 0; S.hiddenAt = 0;
+  if(S.paused) return;
+  lockScreen();
+  if(S.watch!=null){ stopWatch(); startWatch(); }          // religa o GPS que o sistema pode ter suspendido
+  if(away > 15) toast("O app ficou em segundo plano, o GPS pode ter perdido um trecho.");
+});
 
 function startWatch(){
   if(!("geolocation" in navigator)){ toast("Este aparelho não tem GPS no navegador."); return false; }
@@ -307,7 +330,9 @@ function stopWatch(){ if(S.watch!=null){ navigator.geolocation.clearWatch(S.watc
 function startRun(){
   if(!startWatch()) return;
   Object.assign(S, {rec:true, paused:false, start:Date.now(), pausedAt:0, pausedTotal:0, pts:[], dist:0, last:null, seg:0});
+  S.lastFix = Date.now(); S.hiddenAt = 0;
   lockScreen();
+  if(!("wakeLock" in navigator)) toast("Este navegador não mantém a tela ligada. Não bloqueie o celular durante a corrida.");
   show("rec"); $("btnPause").textContent="Pausar";
   MAP.me = null; initLiveMap();
   S.tick = setInterval(tickUI, 1000); tickUI();
@@ -324,6 +349,12 @@ function tickUI(){
   const el = elapsed();
   $("timer").textContent = fmtTime(el);
   $("dist").textContent = fmtKm(S.dist);
+  $("dimT").textContent = fmtTime(el); $("dimD").textContent = fmtKm(S.dist);
+  const gap = S.lastFix ? (Date.now()-S.lastFix)/1000 : 0;
+  if(S.rec && !S.paused && gap > 30){
+    $("gpsDot").className = "dot bad"; $("gpsTxt").textContent = `Sem sinal há ${Math.round(gap)} s`;
+    if(!S.gapToast){ S.gapToast = true; toast("GPS parado. Mantenha o app aberto e a tela ligada."); }
+  } else if(gap <= 30) S.gapToast = false;
   const warm = S.dist >= 100;     // nos primeiros 100 m o GPS ainda oscila, então o ritmo fica oculto
   $("avg").textContent = warm ? fmtPace(el/(S.dist/1000)) : "--:--";
   const now = Date.now(), win = S.pts.filter(p=>now-p[0] <= 25000);
@@ -350,6 +381,7 @@ function buildRun(){
   return { id: S.start, start: S.start, secs: Math.round(secs), dist: Math.round(S.dist), pts: S.pts.slice() };
 }
 async function finishRun(){
+  $("dim").style.display="none";
   if(S.paused===false) pauseResume();       // congela o relógio
   const run = buildRun();
   clearInterval(S.tick); stopWatch(); S.rec=false;
@@ -1250,6 +1282,14 @@ function exportGpx(){
 /* ============ eventos ============ */
 $("btnStart").onclick = startRun;
 $("btnPause").onclick = pauseResume;
+(function(){
+  const dim=$("dim"), bar=$("dimBar"); let tm=null;
+  const stop=()=>{ clearTimeout(tm); tm=null; bar.style.transition="none"; bar.style.width="0"; };
+  $("btnDim").onclick = () => { dim.style.display="flex"; lockScreen(); };
+  dim.addEventListener("pointerdown", e => { e.preventDefault(); stop(); bar.style.transition="width 1s linear"; requestAnimationFrame(()=>{ bar.style.width="100%"; }); tm=setTimeout(()=>{ stop(); dim.style.display="none"; },1000); });
+  for(const ev of ["pointerup","pointercancel","pointerleave"]) dim.addEventListener(ev, stop);
+  dim.addEventListener("contextmenu", e => e.preventDefault());
+})();
 $("btnStop").onclick = () => { if(confirm("Finalizar e salvar a corrida?")) finishRun(); };
 $("back").onclick = () => { if(curView==="share") openDetail(cur); else show("home"); };
 $("btnShare").onclick = openShare;
