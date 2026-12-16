@@ -9,15 +9,15 @@
 <link rel="stylesheet" href="leaflet.css">
 <title>Percurso</title>
 <style>
-:root{--bg:#0f1318;--card:#171c23;--line:#252c36;--txt:#eef1f5;--mut:#8b95a3;--acc:#2dd4a8;--acc2:#1aa883;--red:#ef5350;--yel:#f5b83d}
+:root{--accrgb:45,212,168;--bg:#0f1318;--card:#171c23;--line:#252c36;--txt:#eef1f5;--mut:#8b95a3;--acc:#2dd4a8;--acc2:#1aa883;--red:#ef5350;--yel:#f5b83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+html,body{margin:0;height:100%;height:100dvh;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
 header .sp{flex:1}
 header button.link{background:none;border:0;color:var(--acc);font-size:15px;padding:6px 0}
-main{flex:1;overflow-y:auto;padding:18px}
+main{flex:1;min-height:0;overflow-y:auto;padding:18px}
 .view{display:none}.view.on{display:block}
 .btn{border:0;border-radius:14px;padding:16px 18px;font-size:17px;font-weight:700;width:100%;color:#06231b;background:var(--acc)}
 .btn:active{background:var(--acc2)}
@@ -27,7 +27,7 @@ main{flex:1;overflow-y:auto;padding:18px}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .big{font-variant-numeric:tabular-nums;font-weight:700}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:10px}
 .stat{text-align:center}
 .stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 .stat .l{font-size:12px;color:var(--mut);margin-top:2px}
@@ -54,8 +54,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 .mapbtns{position:absolute;right:10px;top:10px;z-index:1000;display:flex;flex-direction:column;gap:8px}
 .mapbtns button{border:1px solid rgba(255,255,255,.14);background:rgba(15,19,24,.82);color:var(--txt);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;backdrop-filter:blur(4px)}
 .mapbtns button.on{color:var(--acc);border-color:var(--acc)}
-.me{width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 0 0 0 rgba(45,212,168,.55);animation:pulse 1.7s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(45,212,168,0)}100%{box-shadow:0 0 0 0 rgba(45,212,168,0)}}
+.me{width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 0 0 0 rgba(var(--accrgb),.55);animation:pulse 1.7s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(var(--accrgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accrgb),0)}}
 .chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .chips button{flex:1;min-width:84px;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;padding:11px 10px;font-size:14px;font-weight:600}
 .chips button.on{border-color:var(--acc);color:var(--acc)}
@@ -64,11 +64,23 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 .prev.chk{background:repeating-conic-gradient(#2a313b 0% 25%, #1d232b 0% 50%) 50% / 28px 28px}
 .prev canvas{width:100%;height:auto;display:block}
 .spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,19,24,.6);color:var(--txt);font-size:15px}
-.pr{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;margin-bottom:14px;background:linear-gradient(135deg,rgba(45,212,168,.20),rgba(45,212,168,.05));border:1px solid rgba(45,212,168,.5);color:var(--acc)}
+.pr{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;margin-bottom:14px;background:linear-gradient(135deg,rgba(var(--accrgb),.20),rgba(var(--accrgb),.05));border:1px solid rgba(var(--accrgb),.5);color:var(--acc)}
 .pr b{display:block;color:var(--txt);font-size:16px}.pr span{font-size:13px;color:var(--mut)}
 .rk{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .rk:last-child{border-bottom:0}.rk .k{font-weight:700;width:96px}.rk .v{font-weight:700;font-variant-numeric:tabular-nums}
 .rk .m{margin-left:auto;text-align:right;font-size:12px;color:var(--mut);line-height:1.4}
+#v-rec.on{display:flex;flex-direction:column;height:100%}
+#v-rec .timer{font-size:clamp(44px,10vh,64px);margin:2px 0 0}
+#v-rec .dist{margin-bottom:10px}
+#v-rec .stat .v{font-size:clamp(20px,3.6vh,26px)}
+#v-rec .mapbox{flex:1;min-height:130px;position:relative}
+#v-rec .map{position:absolute;inset:0;aspect-ratio:auto}
+#recBtns{margin-top:12px;flex:none}
+#recBtns .btn{padding:20px 14px;font-size:19px}
+.proj{font-size:13px;color:var(--mut);text-align:center;margin:-2px 0 10px;min-height:17px}
+.fotobtn{display:block;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--acc);font-weight:600;margin-bottom:12px}
+.sw{display:flex;gap:10px;margin:6px 0 14px}.sw button{width:46px;height:46px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw button.on{border-color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b3441;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88%;text-align:center}
 .toast.on{opacity:1}
 </style>
@@ -76,6 +88,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 <body>
 <header>
   <h1 id="title">Percurso</h1><span class="sp"></span>
+  <button class="link" id="btnSet">Ajustes</button>
   <button class="link" id="back" style="display:none">Voltar</button>
 </header>
 <main>
@@ -104,13 +117,14 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="gps" style="margin-bottom:6px"><span class="dot" id="gpsDot"></span><span id="gpsTxt">Procurando sinal...</span></div>
   <div class="timer" id="timer">00:00</div>
   <div class="dist"><span class="big" id="dist" style="color:var(--txt)">0,00</span> km</div>
-  <div class="grid3 panel" style="margin-bottom:14px">
-    <div class="stat"><div class="v" id="pace">--:--</div><div class="l">ritmo atual (min/km)</div></div>
-    <div class="stat"><div class="v" id="avg">--:--</div><div class="l">ritmo médio</div></div>
+  <div class="grid3 panel" id="recStats" style="margin-bottom:10px;padding:12px">
+    <div class="stat"><div class="v" id="pace">--:--</div><div class="l">ritmo atual</div></div>
+    <div class="stat"><div class="v" id="avg">--:--</div><div class="l">média</div></div>
     <div class="stat"><div class="v" id="spd">0,0</div><div class="l">km/h</div></div>
+    <div class="stat" id="kcalS" style="display:none"><div class="v" id="kcalV">0</div><div class="l">kcal</div></div>
   </div>
+  <div class="proj" id="projLine"></div>
   <div class="mapbox"><div class="map" id="liveMap"></div><div class="mapbtns"><button id="btnLayerL">Mapa</button><button id="btnFollow" class="on">Seguir</button></div></div>
-  <div style="height:14px"></div>
   <div class="row" id="recBtns">
     <button class="btn yel" id="btnPause">Pausar</button>
     <button class="btn red" id="btnStop">Finalizar</button>
@@ -125,33 +139,52 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
     <div class="stat"><div class="v" id="dTime">0</div><div class="l">tempo</div></div>
     <div class="stat"><div class="v" id="dPace">0</div><div class="l">ritmo médio</div></div>
   </div>
+  <div class="grid3 panel" id="dKcalBox" style="display:none;margin-bottom:14px;--cols:2">
+    <div class="stat"><div class="v" id="dKcal">0</div><div class="l">kcal estimadas</div></div>
+    <div class="stat"><div class="v" id="dSpd">0</div><div class="l">km/h médios</div></div>
+  </div>
   <div id="prBox" style="display:none"></div>
   <div class="mapbox"><div class="map" id="detMap"></div><div class="mapbtns"><button id="btnLayerD">Mapa</button></div></div>
   <div style="height:14px"></div>
   <button class="btn" id="btnShare">Compartilhar imagem do percurso</button>
   <div style="height:10px"></div>
   <div class="row"><button class="btn sec" id="btnGpx">Exportar GPX</button><button class="btn sec" id="btnDel" style="color:var(--red)">Excluir</button></div>
+  <div class="note panel" id="projBox" style="display:none;margin:0 0 14px"></div>
   <div id="elevBox" style="display:none"><div class="sec-title">Elevação, subidas em amarelo</div><div class="panel"><canvas id="elevCv" style="width:100%;height:auto;display:block"></canvas><div class="note" id="elevSum" style="margin-top:8px"></div></div></div>
   <div class="sec-title">Parciais por km</div>
   <div class="panel"><table><thead><tr><th>Km</th><th>Tempo</th><th>Ritmo</th></tr></thead><tbody id="splits"></tbody></table></div>
 </section>
 
+<!-- AJUSTES -->
+<section class="view" id="v-set">
+  <div class="sec-title" style="margin-top:0">Seu peso (opcional)</div>
+  <input class="inp" id="cfgPeso" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="Peso em kg, por exemplo 72">
+  <div class="note" style="margin:-6px 0 18px">Usado só para estimar as calorias. Fica salvo neste celular e não vai para nenhum servidor. Sem peso, o app não mostra calorias.</div>
+  <div class="sec-title">Cor do app</div>
+  <div class="sw" id="cfgTema"></div>
+  <div class="note">A cor vale para o app, para a imagem e para o vídeo de compartilhar.</div>
+</section>
+
 <!-- COMPARTILHAR -->
 <section class="view" id="v-share">
-  <div class="sec-title" style="margin-top:0">Modelo</div>
-  <div class="chips" id="tplChips"><button data-t="mapa" class="on">Mapa</button><button data-t="poster">Pôster</button><button data-t="adesivo">Adesivo</button></div>
+  <div class="sec-title" style="margin-top:0">Tipo</div>
+  <div class="chips" id="modeChips"><button data-m="img" class="on">Imagem</button><button data-m="vid">Vídeo</button></div>
+  <div id="tplBox"><div class="sec-title" style="margin-top:6px">Modelo</div>
+  <div class="chips" id="tplChips"><button data-t="mapa" class="on">Mapa</button><button data-t="poster">Pôster</button><button data-t="foto">Foto</button><button data-t="adesivo">Adesivo</button></div></div>
+  <label class="fotobtn" id="fotoBox" style="display:none">Escolher foto da galeria<input type="file" id="fotoIn" accept="image/*" style="display:none"></label>
   <div id="lyBox"><div class="sec-title" style="margin-top:6px">Estilo do mapa</div>
   <div class="chips" id="lyChips"><button data-l="dark" class="on">Escuro</button><button data-l="rua">Ruas</button><button data-l="sat">Satélite</button></div></div>
-  <div class="sec-title" style="margin-top:6px">Formato</div>
-  <div class="chips" id="fmtChips"><button data-f="story" class="on">Stories</button><button data-f="feed">Feed</button></div>
+  <div id="fmtBox"><div class="sec-title" style="margin-top:6px">Formato</div>
+  <div class="chips" id="fmtChips"><button data-f="story" class="on">Stories</button><button data-f="feed">Feed</button></div></div>
   <div id="nmBox"><div class="sec-title" style="margin-top:6px">Nomes dos lugares</div><div class="chips" id="nmChips"><button data-n="1" class="on">Mostrar</button><button data-n="0">Ocultar</button></div></div>
   <div id="clBox"><div class="sec-title" style="margin-top:6px">Subidas</div><div class="chips" id="clChips"><button data-c="1" class="on">Destacar</button><button data-c="0">Normal</button></div></div>
   <input class="inp" id="shTitle" maxlength="34" placeholder="Título da corrida">
-  <div class="prev" id="shPrev"><canvas id="shCanvas" width="1080" height="1920"></canvas><div class="spin" id="shSpin">Montando a imagem...</div></div>
+  <div class="prev" id="shPrev"><canvas id="shCanvas" width="1080" height="1920"></canvas><video id="shVideo" controls playsinline loop muted style="display:none;width:100%;height:auto"></video><div class="spin" id="shSpin">Montando a imagem...</div></div>
+  <button class="btn yel" id="btnMakeVideo" style="display:none;margin-bottom:10px">Gerar vídeo</button>
   <button class="btn" id="btnShareNow">Compartilhar</button>
   <div style="height:10px"></div>
   <button class="btn sec" id="btnDownload">Salvar imagem</button>
-  <div class="note">O modelo Adesivo sai com fundo transparente, para colocar por cima de uma foto nos Stories.</div>
+  <div class="note" id="shNote"></div>
 </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -190,6 +223,18 @@ function periodo(ts){
   const h = new Date(ts).getHours();
   return h<12 ? "Corrida da manhã" : h<18 ? "Corrida da tarde" : "Corrida da noite";
 }
+
+/* ============ ajustes e tema ============ */
+const THEMES = { verde:["#2dd4a8","#1aa883","45,212,168"], azul:["#4da3ff","#2f86e0","77,163,255"], rosa:["#ff6fae","#e0508f","255,111,174"], roxo:["#a78bfa","#8b6ff0","167,139,250"] };
+const CFG = (()=>{ try{ const c=JSON.parse(localStorage.getItem("percurso.cfg")||"{}"); return { peso:+c.peso>0?+c.peso:0, tema:THEMES[c.tema]?c.tema:"verde" }; }catch(e){ return {peso:0,tema:"verde"}; } })();
+function saveCfg(){ try{ localStorage.setItem("percurso.cfg", JSON.stringify(CFG)); }catch(e){} }
+const ACC = () => THEMES[CFG.tema][0];
+const ACCRGB = () => THEMES[CFG.tema][2];
+function applyTheme(){
+  const t=THEMES[CFG.tema], r=document.documentElement.style;
+  r.setProperty("--acc",t[0]); r.setProperty("--acc2",t[1]); r.setProperty("--accrgb",t[2]);
+}
+applyTheme();
 
 /* ============ armazenamento (IndexedDB) ============ */
 const DB = {
@@ -279,16 +324,21 @@ function tickUI(){
   const el = elapsed();
   $("timer").textContent = fmtTime(el);
   $("dist").textContent = fmtKm(S.dist);
-  $("avg").textContent = S.dist>20 ? fmtPace(el/(S.dist/1000)) : "--:--";
-  // ritmo atual: ultimos ~25 s
+  const warm = S.dist >= 100;     // nos primeiros 100 m o GPS ainda oscila, então o ritmo fica oculto
+  $("avg").textContent = warm ? fmtPace(el/(S.dist/1000)) : "--:--";
   const now = Date.now(), win = S.pts.filter(p=>now-p[0] <= 25000);
   let pace = "--:--", spd = 0;
-  if(!S.paused && win.length>=2){
+  if(warm && !S.paused && win.length>=2){
     let d=0; for(let i=1;i<win.length;i++) d += hav([win[i-1][1],win[i-1][2]],[win[i][1],win[i][2]]);
     const dt = (win[win.length-1][0]-win[0][0])/1000;
     if(dt>3 && d>5){ pace = fmtPace(dt/(d/1000)); spd = d/dt*3.6; }
   }
-  $("pace").textContent = pace; $("spd").textContent = spd.toFixed(1).replace(".",",");
+  $("pace").textContent = pace; $("spd").textContent = warm ? spd.toFixed(1).replace(".",",") : "0,0";
+  const kc = CFG.peso ? kcalOf({pts:S.pts}, CFG.peso) : null;
+  $("kcalS").style.display = CFG.peso ? "" : "none";
+  $("recStats").style.setProperty("--cols", CFG.peso ? 4 : 3);
+  if(CFG.peso) $("kcalV").textContent = kc==null ? "0" : kc;
+  $("projLine").textContent = projLine(el, S.dist, kc);
   if(MAP.live) drawRouteOnMap(MAP.live, S.pts);
   if(S.pts.length && S.pts.length%10===0) saveDraft();
 }
@@ -315,8 +365,8 @@ async function finishRun(){
 const LAYERS = {
   dark:{name:"Escuro", url:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", opt:{subdomains:"abcd", maxZoom:20, attribution:"&copy; OpenStreetMap &copy; CARTO"},
         shot:(z,x,y)=>`https://a.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}@2x.png`, credit:"© OpenStreetMap © CARTO"},
-  rua:{name:"Ruas", url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png", opt:{maxZoom:19, attribution:"&copy; OpenStreetMap"},
-        shot:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`, credit:"© OpenStreetMap"},
+  rua:{name:"Ruas", url:"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", opt:{subdomains:"abcd", maxZoom:20, attribution:"&copy; OpenStreetMap &copy; CARTO"},
+        shot:(z,x,y)=>`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`, credit:"© OpenStreetMap © CARTO"},
   sat:{name:"Satélite", url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", opt:{maxZoom:19, attribution:"Esri, Maxar, Earthstar Geographics"},
         shot:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, credit:"Esri, Maxar, Earthstar Geographics"}
 };
@@ -328,11 +378,22 @@ function makeMap(el){
   const m = L.map(el, {zoomControl:false, attributionControl:true, preferCanvas:true});
   m.attributionControl.setPrefix(false);
   m.setView([-14.2,-51.9], 4);
-  m._tl = L.tileLayer(LAYERS[MAP.layer].url, LAYERS[MAP.layer].opt).addTo(m);
+  setTL(m);
   return m;
 }
+function setTL(m){
+  if(m._tl) m.removeLayer(m._tl);
+  m._tOk=0; m._tErr=0;
+  const tl = L.tileLayer(LAYERS[MAP.layer].url, LAYERS[MAP.layer].opt);
+  tl.on("tileload", () => { m._tOk++; });
+  tl.on("tileerror", () => {
+    m._tErr++;
+    if(m._tErr>=6 && m._tOk===0 && MAP.layer!=="dark"){ MAP.layer="dark"; applyLayer(); toast("Mapa não carregou, voltei para o escuro"); }
+  });
+  tl.addTo(m); m._tl = tl;
+}
 function applyLayer(){
-  for(const m of [MAP.live, MAP.det]) if(m){ m.removeLayer(m._tl); m._tl = L.tileLayer(LAYERS[MAP.layer].url, LAYERS[MAP.layer].opt).addTo(m); }
+  for(const m of [MAP.live, MAP.det]) if(m) setTL(m);
 }
 function nextLayer(){
   MAP.layer = ORDER[(ORDER.indexOf(MAP.layer)+1) % ORDER.length];
@@ -350,7 +411,7 @@ function drawRouteOnMap(m, pts, o={}){
   if(pts.length>=2){
     const base = {lineCap:"round", lineJoin:"round", interactive:false};
     g.addLayer(L.polyline(segs,{...base, color:"#000", opacity:.45, weight:10}));
-    g.addLayer(L.polyline(segs,{...base, color:"#2dd4a8", opacity:1, weight:5}));
+    g.addLayer(L.polyline(segs,{...base, color:ACC(), opacity:1, weight:5}));
   }
   if(o.climbs){ climbPaths(o.climbs).forEach(pa => g.addLayer(L.polyline(pa,{lineCap:"round", lineJoin:"round", interactive:false, color:"#ffb020", opacity:1, weight:5}))); }
   if(o.markers && pts.length>=2){
@@ -403,8 +464,8 @@ function drawRoute(cv, pts, o={}){
   }
   const pad = o.pad || w*0.1, q = project(pts, w, h, pad), lw = o.lw || Math.max(4, w*0.012);
   ctx.lineJoin="round"; ctx.lineCap="round";
-  if(o.glow){ ctx.strokeStyle="rgba(45,212,168,.22)"; ctx.lineWidth=lw*3.2; path(ctx,q,pts); ctx.stroke(); }
-  ctx.strokeStyle = o.color || "#2dd4a8"; ctx.lineWidth = lw; path(ctx,q,pts); ctx.stroke();
+  if(o.glow){ ctx.strokeStyle=`rgba(${ACCRGB()},.22)`; ctx.lineWidth=lw*3.2; path(ctx,q,pts); ctx.stroke(); }
+  ctx.strokeStyle = o.color || ACC(); ctx.lineWidth = lw; path(ctx,q,pts); ctx.stroke();
   const a=q[0], b=q[q.length-1], r=lw*1.5;
   ctx.fillStyle="#ffffff"; ctx.strokeStyle="#0f1318"; ctx.lineWidth=lw*.6;
   dot(ctx,a,r,"#ffffff"); dot(ctx,b,r,"#ef5350");
@@ -438,14 +499,15 @@ function splitsOk(run){
 }
 
 /* ============ telas ============ */
-const views = {home:"v-home", rec:"v-rec", det:"v-det", share:"v-share"};
+const views = {home:"v-home", rec:"v-rec", det:"v-det", share:"v-share", set:"v-set"};
 let curView = "home";
 let cur = null;
 function show(v){
   curView = v;
   for(const k in views) $(views[k]).classList.toggle("on", k===v);
-  $("back").style.display = (v==="det" || v==="share") ? "" : "none";
-  $("title").textContent = v==="rec" ? "Gravando" : v==="det" ? "Corrida" : v==="share" ? "Compartilhar" : "Percurso";
+  $("back").style.display = (v==="det" || v==="share" || v==="set") ? "" : "none";
+  $("btnSet").style.display = v==="home" ? "" : "none";
+  $("title").textContent = v==="rec" ? "Gravando" : v==="det" ? "Corrida" : v==="share" ? "Compartilhar" : v==="set" ? "Ajustes" : "Percurso";
   if(v==="home") renderHome();
   $("v-" + (v)).scrollTop = 0; document.querySelector("main").scrollTop = 0;
 }
@@ -471,14 +533,69 @@ function openDetail(run){
   $("dTime").textContent = fmtTime(run.secs);
   $("dPace").textContent = fmtPace(run.secs/(run.dist/1000));
   if(!MAP.det) MAP.det = makeMap($("detMap"));
-  setTimeout(()=>{ MAP.det.invalidateSize(); drawRouteOnMap(MAP.det, run.pts, {fit:true, markers:true, climbs:run}); }, 60);
+  setTimeout(()=>{ MAP.det.invalidateSize(); drawRouteOnMap(MAP.det, smoothPts(run.pts), {fit:true, markers:true, climbs:run}); }, 60);
   drawElev(run); renderPR(run);
+  const kc = kcalOf(run, CFG.peso);
+  $("dKcalBox").style.display = kc ? "" : "none";
+  if(kc){ $("dKcal").textContent = kc; $("dSpd").textContent = (run.dist/run.secs*3.6).toFixed(1).replace(".",","); }
+  const pace = run.secs/(run.dist/1000), pj = [[5000,"5 km"],[10000,"10 km"],[21097,"meia maratona"]].filter(x=>x[0]>run.dist);
+  $("projBox").style.display = (run.dist>=800 && pj.length) ? "" : "none";
+  $("projBox").textContent = "Pelo seu ritmo médio: " + pj.map(x => `${x[1]} em ${fmtTime(pace*x[0]/1000)}`).join(" · ") + ".";
   const sp = splitsOk(run);
   $("splits").innerHTML = sp.length ? sp.map(s => {
     const label = s.partial ? (s.partial/1000).toFixed(2).replace(".",",") : s.km;
     const pace = s.partial ? s.secs/(s.partial/1000) : s.secs;
     return `<tr><td>${label}</td><td>${fmtTime(s.secs)}</td><td>${fmtPace(pace)}</td></tr>`;
   }).join("") : `<tr><td colspan="3" style="text-align:center;color:var(--mut)">Corrida menor que 1 km</td></tr>`;
+}
+
+/* ============ suavização do traçado (só para desenhar) ============ */
+function smoothPts(pts){
+  const n=pts.length; if(n<5) return pts.map(p=>p.slice());
+  const W=[1,2,3,4,3,2,1], out=new Array(n);
+  for(let i=0;i<n;i++){
+    const seg=pts[i][4]||0; let la=0, lo=0, wt=0;
+    for(let k=-3;k<=3;k++){
+      const j=i+k; if(j<0||j>=n||(pts[j][4]||0)!==seg) continue;
+      const w=W[k+3]; la+=pts[j][1]*w; lo+=pts[j][2]*w; wt+=w;
+    }
+    const q=pts[i].slice(); q[1]=la/wt; q[2]=lo/wt; out[i]=q;
+  }
+  // mantém o início e o fim de cada trecho exatamente onde foram gravados
+  for(let i=0;i<n;i++){
+    const seg=pts[i][4]||0;
+    if(i===0 || (pts[i-1][4]||0)!==seg || i===n-1 || (pts[i+1][4]||0)!==seg){ out[i][1]=pts[i][1]; out[i][2]=pts[i][2]; }
+  }
+  return out;
+}
+
+/* ============ calorias (equação ACSM) e projeção ============ */
+function vo2(v){   // v em m/min; ml/kg/min
+  const w=0.1*v+3.5, r=0.2*v+3.5;
+  if(v<=100) return w;                 // abaixo de 6 km/h: caminhada
+  if(v>=133.3) return r;               // a partir de 8 km/h: corrida
+  return w+(r-w)*(v-100)/33.3;          // transição suave entre os dois (a equação original tem um degrau em 8 km/h)
+}
+function kcalOf(run, kg){
+  kg=+kg; if(!(kg>=30)) return null;
+  const p=run.pts; if(!p || p.length<2) return null;
+  let k=0, d=0, t=0;
+  const flush=()=>{ if(t>=3 && d>0) k += vo2(d/t*60)*kg/1000*5*(t/60); d=0; t=0; };
+  for(let i=1;i<p.length;i++){
+    if((p[i][4]||0)!==(p[i-1][4]||0)){ flush(); continue; }
+    d += hav([p[i-1][1],p[i-1][2]],[p[i][1],p[i][2]]); t += (p[i][0]-p[i-1][0])/1000;
+    if(t>=20) flush();
+  }
+  flush(); return Math.round(k);
+}
+const PROJ_D = [[1000,"1 km"],[3000,"3 km"],[5000,"5 km"],[10000,"10 km"],[21097,"meia maratona"]];
+function projLine(secs, dist, kcal){
+  if(!(dist>=300) || !(secs>0)) return "";
+  const pace = secs/(dist/1000);
+  const tg = PROJ_D.find(x => x[0] > dist+150);
+  if(!tg) return "";
+  const kc = (kcal && dist>0) ? ` · ~${Math.round(kcal/dist*tg[0])} kcal` : "";
+  return `No ritmo médio: ${tg[1]} em ${fmtTime(pace*tg[0]/1000)}${kc}`;
 }
 
 /* ============ elevação ============ */
@@ -501,7 +618,7 @@ function elevSeries(run){
 const CLIMB = 0.03;   // 3% ou mais conta como subida
 function climbPaths(run){
   const s=elevSeries(run); if(!s) return [];
-  const p=run.pts, out=[]; let c=null;
+  const p=smoothPts(run.pts), out=[]; let c=null;
   for(let i=1;i<p.length;i++){
     if((p[i][4]||0)===(p[i-1][4]||0) && s.g[i]>=CLIMB){ if(!c){ c=[[p[i-1][1],p[i-1][2]]]; out.push(c); } c.push([p[i][1],p[i][2]]); }
     else c=null;
@@ -523,10 +640,10 @@ function drawElev(run){
   const pl=24, pr=24, pt=34, pb=46, n=s.d.length, D=s.d[n-1]||1;
   let mn=Math.min(...s.alt), mx=Math.max(...s.alt); if(mx-mn<10){ const m=(mx+mn)/2; mn=m-5; mx=m+5; }
   const X=i=>pl+(s.d[i]/D)*(W-pl-pr), Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
-  const gr=c.createLinearGradient(0,pt,0,H-pb); gr.addColorStop(0,"rgba(45,212,168,.30)"); gr.addColorStop(1,"rgba(45,212,168,0)");
+  const gr=c.createLinearGradient(0,pt,0,H-pb); gr.addColorStop(0,`rgba(${ACCRGB()},.30)`); gr.addColorStop(1,`rgba(${ACCRGB()},0)`);
   c.beginPath(); c.moveTo(X(0),H-pb); for(let i=0;i<n;i++) c.lineTo(X(i),Y(s.alt[i])); c.lineTo(X(n-1),H-pb); c.closePath(); c.fillStyle=gr; c.fill();
   c.lineWidth=5; c.lineCap="round"; c.lineJoin="round";
-  for(let i=1;i<n;i++){ c.strokeStyle = s.g[i]>=CLIMB ? "#ffb020" : "#2dd4a8"; c.beginPath(); c.moveTo(X(i-1),Y(s.alt[i-1])); c.lineTo(X(i),Y(s.alt[i])); c.stroke(); }
+  for(let i=1;i<n;i++){ c.strokeStyle = s.g[i]>=CLIMB ? "#ffb020" : ACC(); c.beginPath(); c.moveTo(X(i-1),Y(s.alt[i-1])); c.lineTo(X(i),Y(s.alt[i])); c.stroke(); }
   c.font="22px system-ui,sans-serif"; c.fillStyle="#8a94a3"; c.textBaseline="alphabetic";
   c.textAlign="left"; c.fillText(Math.round(mx)+" m", pl, 24); c.fillText(Math.round(mn)+" m", pl, H-pb+30);
   c.textAlign="right"; c.fillText((D/1000).toFixed(1).replace(".",",")+" km", W-pr, H-8);
@@ -632,18 +749,18 @@ async function getPlaces(run){
   list.sort((a,b)=>a.score-b.score);
   const out=list.slice(0,10); PLACES.set(run.id,out); return out;
 }
-function drawPlaces(c, places, xy, b, W, route){
-  const rects=[], out=[];
-  c.font=`600 30px ${FONT}`;
-  const hit = r => route.some(p => p[0]>r.x-14 && p[0]<r.x+r.w+14 && p[1]>r.y-14 && p[1]<r.y+r.h+14);
+function drawPlaces(c, places, xy, b, W, route, sz){
+  sz=sz||30; const k=sz/30, rects=[], out=[];
+  c.font=`600 ${sz}px ${FONT}`;
+  const hit = r => route.some(p => p[0]>r.x-14*k && p[0]<r.x+r.w+14*k && p[1]>r.y-14*k && p[1]<r.y+r.h+14*k);
   for(let i=0;i<places.length && out.length<5;i++){
     const [x,y]=xy[i]; if(x<b.x0||x>b.x1||y<b.y0||y>b.y1) continue;
-    const w=c.measureText(places[i].name).width, h=48;
-    const cands=[[x+22,y,"l"],[x-22-w,y,"r"],[x+22,y-40,"l"],[x+22,y+40,"l"],[x-22-w,y-40,"r"],[x-22-w,y+40,"r"],[x-w/2,y-52,"m"],[x-w/2,y+52,"m"]];
+    const w=c.measureText(places[i].name).width, h=48*k, o1=22*k, o2=40*k, o3=52*k;
+    const cands=[[x+o1,y],[x-o1-w,y],[x+o1,y-o2],[x+o1,y+o2],[x-o1-w,y-o2],[x-o1-w,y+o2],[x-w/2,y-o3],[x-w/2,y+o3]];
     let pick=null;
     for(const [tx,ty] of cands){
-      if(tx<40 || tx+w>W-40 || ty-h/2<b.y0-20 || ty+h/2>b.y1) continue;
-      const r={x:tx-8,y:ty-h/2,w:w+16,h};
+      if(tx<40*k || tx+w>W-40*k || ty-h/2<b.y0-20*k || ty+h/2>b.y1) continue;
+      const r={x:tx-8*k,y:ty-h/2,w:w+16*k,h};
       if(hit(r) || rects.some(o=>r.x<o.x+o.w && r.x+r.w>o.x && r.y<o.y+o.h && r.y+r.h>o.y)) continue;
       pick={tx,ty,r}; break;
     }
@@ -652,10 +769,10 @@ function drawPlaces(c, places, xy, b, W, route){
   }
   out.forEach(o=>{
     c.save();
-    c.beginPath(); c.moveTo(o.x,o.y); c.lineTo(o.tx<o.x ? o.tx+c.measureText(o.n).width : o.tx, o.ty); c.lineWidth=2; c.strokeStyle="rgba(255,255,255,.45)"; c.stroke();
-    c.beginPath(); c.arc(o.x,o.y,9,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); c.lineWidth=4; c.strokeStyle="rgba(8,11,15,.85)"; c.stroke();
-    c.font=`600 30px ${FONT}`; c.textBaseline="middle"; c.textAlign="left"; c.lineJoin="round";
-    c.lineWidth=8; c.strokeStyle="rgba(8,11,15,.9)"; c.strokeText(o.n,o.tx,o.ty+2); c.fillStyle="#fff"; c.fillText(o.n,o.tx,o.ty+2); c.restore();
+    c.beginPath(); c.moveTo(o.x,o.y); c.lineTo(o.tx<o.x ? o.tx+c.measureText(o.n).width : o.tx, o.ty); c.lineWidth=2*k; c.strokeStyle="rgba(255,255,255,.45)"; c.stroke();
+    c.beginPath(); c.arc(o.x,o.y,9*k,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); c.lineWidth=4*k; c.strokeStyle="rgba(8,11,15,.85)"; c.stroke();
+    c.font=`600 ${sz}px ${FONT}`; c.textBaseline="middle"; c.textAlign="left"; c.lineJoin="round";
+    c.lineWidth=8*k; c.strokeStyle="rgba(8,11,15,.9)"; c.strokeText(o.n,o.tx,o.ty+2*k); c.fillStyle="#fff"; c.fillText(o.n,o.tx,o.ty+2*k); c.restore();
   });
   return out.length;
 }
@@ -663,7 +780,7 @@ function pill(c, x, y, text, size){
   c.save(); c.font=`700 ${size}px ${FONT}`;
   const tw=c.measureText(text).width, h=size*1.9, pad=size*.7, st=size;
   const w=pad+st+size*.4+tw+pad;
-  c.fillStyle="#2dd4a8"; c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,h/2); else c.rect(x,y,w,h); c.fill();
+  c.fillStyle=ACC(); c.beginPath(); if(c.roundRect) c.roundRect(x,y,w,h,h/2); else c.rect(x,y,w,h); c.fill();
   const cx=x+pad+st/2, cy=y+h/2, R=st/2, r=R*.45; c.fillStyle="#06231b"; c.beginPath();
   for(let k=0;k<10;k++){ const rr=k%2?r:R, a=-Math.PI/2+k*Math.PI/5; c.lineTo(cx+rr*Math.cos(a), cy+rr*Math.sin(a)); }
   c.closePath(); c.fill();
@@ -736,9 +853,9 @@ function txt(c, s, x, y, o){
 function strokeRoute(c, q, sg, o){
   const path=()=>{ c.beginPath(); c.moveTo(q[0][0],q[0][1]); for(let i=1;i<q.length;i++){ if(sg[i]!==sg[i-1]) c.moveTo(q[i][0],q[i][1]); else c.lineTo(q[i][0],q[i][1]); } };
   c.save(); c.lineJoin="round"; c.lineCap="round";
-  if(o.glow){ c.strokeStyle="rgba(45,212,168,.30)"; c.lineWidth=o.lw*3.6; path(); c.stroke(); c.strokeStyle="rgba(45,212,168,.18)"; c.lineWidth=o.lw*6; path(); c.stroke(); }
+  if(o.glow){ c.strokeStyle=`rgba(${ACCRGB()},.30)`; c.lineWidth=o.lw*3.6; path(); c.stroke(); c.strokeStyle=`rgba(${ACCRGB()},.18)`; c.lineWidth=o.lw*6; path(); c.stroke(); }
   if(o.outline){ c.strokeStyle=o.outline; c.lineWidth=o.lw*1.9; path(); c.stroke(); }
-  c.strokeStyle=o.color||"#2dd4a8"; c.lineWidth=o.lw; path(); c.stroke();
+  c.strokeStyle=o.color||ACC(); c.lineWidth=o.lw; path(); c.stroke();
   c.restore();
 }
 function marker(c, p, r, fill){
@@ -756,7 +873,7 @@ function drawSplits(c, run, x, y, w, h){
   sh.forEach((s,i)=>{
     const f = vmax===vmin ? .8 : .35 + .65*(v[i]-vmin)/(vmax-vmin);
     const bx=x+i*(bw+gap), hh=bh*f;
-    c.fillStyle = i===best ? "#2dd4a8" : "rgba(45,212,168,.42)";
+    c.fillStyle = i===best ? ACC() : `rgba(${ACCRGB()},.42)`;
     c.beginPath(); c.roundRect ? c.roundRect(bx, base-hh, bw, hh, Math.min(10,bw/3)) : c.rect(bx, base-hh, bw, hh); c.fill();
     if(n<=14 || i%2===0) txt(c, String(s.partial ? "·" : s.km), bx+bw/2, base+26, {size:22, weight:500, color:"rgba(255,255,255,.55)", align:"center"});
   });
@@ -767,10 +884,11 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
   opt = opt || {};
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
   const c=cv.getContext("2d"), story = H>1500;
-  const pts=run.pts, sg=pts.map(p=>p[4]||0);
+  const pts=run.pts, sg=pts.map(p=>p[4]||0), spts=smoothPts(pts);
   const reg = story ? {x:100,y:380,w:W-200,h:H-380-800} : {x:100,y:330,w:W-200,h:H-330-560};
   const stats=[["tempo",fmtTime(run.secs)],["ritmo /km",fmtPace(run.secs/(run.dist/1000))]];
   const eg=elevGain(run); if(eg!=null) stats.push(["subida", eg+" m"]);
+  const kcl=kcalOf(run, CFG.peso); if(kcl) stats.push(["kcal", String(kcl)]);
   const km=fmtKm(run.dist);
   let q=null, credit="", placeXY=null;
   // ---- fundo
@@ -781,17 +899,24 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
       if(layer!=="dark"){ c.fillStyle="rgba(8,11,15,.22)"; c.fillRect(0,0,W,H); }
       let g=c.createLinearGradient(0,0,0,460); g.addColorStop(0,"rgba(8,11,15,.82)"); g.addColorStop(1,"rgba(8,11,15,0)"); c.fillStyle=g; c.fillRect(0,0,W,460);
       g=c.createLinearGradient(0,H-900,0,H); g.addColorStop(0,"rgba(8,11,15,0)"); g.addColorStop(.45,"rgba(8,11,15,.82)"); g.addColorStop(1,"rgba(8,11,15,.96)"); c.fillStyle=g; c.fillRect(0,H-900,W,900);
-      q = pts.map(p=>m.proj(p[1],p[2]));
+      q = spts.map(p=>m.proj(p[1],p[2]));
       if(opt.places && opt.places.length) placeXY = opt.places.map(pl=>m.proj(pl.lat,pl.lon));
     } else tpl="poster";
   }
+  if(tpl==="foto" && !opt.photo) tpl="poster";
+  if(tpl==="foto"){
+    const im=opt.photo, sc=Math.max(W/im.width,H/im.height), w=im.width*sc, h=im.height*sc;
+    c.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    let g=c.createLinearGradient(0,0,0,460); g.addColorStop(0,"rgba(8,11,15,.78)"); g.addColorStop(1,"rgba(8,11,15,0)"); c.fillStyle=g; c.fillRect(0,0,W,460);
+    g=c.createLinearGradient(0,H-900,0,H); g.addColorStop(0,"rgba(8,11,15,0)"); g.addColorStop(.45,"rgba(8,11,15,.8)"); g.addColorStop(1,"rgba(8,11,15,.95)"); c.fillStyle=g; c.fillRect(0,H-900,W,900);
+  }
   if(tpl==="poster"){
     let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#121821"); g.addColorStop(1,"#0a0d11"); c.fillStyle=g; c.fillRect(0,0,W,H);
-    g=c.createRadialGradient(W/2,reg.y+reg.h/2,40,W/2,reg.y+reg.h/2,W*.75); g.addColorStop(0,"rgba(45,212,168,.13)"); g.addColorStop(1,"rgba(45,212,168,0)"); c.fillStyle=g; c.fillRect(0,0,W,H);
+    g=c.createRadialGradient(W/2,reg.y+reg.h/2,40,W/2,reg.y+reg.h/2,W*.75); g.addColorStop(0,`rgba(${ACCRGB()},.13)`); g.addColorStop(1,`rgba(${ACCRGB()},0)`); c.fillStyle=g; c.fillRect(0,0,W,H);
   }
   if(!q){
-    const pl = (opt.places||[]).map(x=>[x.lat,x.lon]);
-    const pr = project(pts.map(p=>[p[1],p[2]]), reg.w, reg.h, 30, pl).map(p=>[p[0]+reg.x, p[1]+reg.y]);
+    const pl = (tpl==='foto' ? [] : (opt.places||[])).map(x=>[x.lat,x.lon]);
+    const pr = project(spts.map(p=>[p[1],p[2]]), reg.w, reg.h, 30, pl).map(p=>[p[0]+reg.x, p[1]+reg.y]);
     q = pr.slice(0,pts.length);
     if(pl.length) placeXY = pr.slice(pts.length);
   }
@@ -802,7 +927,7 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
   }
   // ---- trajeto
   const lw = story ? 14 : 12;
-  strokeRoute(c, q, sg, tpl==="adesivo" ? {lw, color:"#ffffff", outline:"rgba(0,0,0,.35)"} : {lw, glow:true, outline:"rgba(5,8,11,.55)", color:"#2dd4a8"});
+  strokeRoute(c, q, sg, tpl==="adesivo" ? {lw, color:"#ffffff", outline:"rgba(0,0,0,.35)"} : {lw, glow:true, outline:"rgba(5,8,11,.55)", color:ACC()});
   let drewClimb=false;
   if(opt.climb && tpl!=="adesivo"){
     const es=elevSeries(run);
@@ -832,69 +957,285 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
   const dsize = story ? 290 : 230;
   const sh = tpl==="adesivo" ? {shadow:18} : {shadow:10};
   const wKm = txt(c, km, 90, y0+(story?250:200), {size:dsize, weight:800, spacing:-4, ...sh});
-  txt(c, "km", 90+wKm+22, y0+(story?250:200), {size:story?96:80, weight:600, color:"#2dd4a8", ...sh});
+  txt(c, "km", 90+wKm+22, y0+(story?250:200), {size:story?96:80, weight:600, color:ACC(), ...sh});
   const colW=(W-180)/stats.length, ly=y0+(story?352:290), vy=y0+(story?432:360);
   stats.forEach((s,i)=>{
     txt(c, s[0], 90+i*colW, ly, {size:32, weight:500, color:"rgba(255,255,255,.62)", ...sh});
-    txt(c, s[1], 90+i*colW, vy, {size:story?78:68, weight:700, ...sh});
+    txt(c, s[1], 90+i*colW, vy, {size:stats.length>=4 ? (story?62:56) : (story?78:68), weight:700, ...sh});
   });
   if(story && tpl!=="adesivo") drawSplits(c, run, 90, y0+484, W-180, H-(y0+484)-96);
-  txt(c, "Percurso", W-90, H-52, {size:34, weight:700, color:"#2dd4a8", align:"right", ...sh});
+  txt(c, "Percurso", W-90, H-52, {size:34, weight:700, color:ACC(), align:"right", ...sh});
   if(credit) txt(c, credit, 24, H-18, {size:19, weight:400, color:"rgba(255,255,255,.5)"});
   return cv;
 }
 
 /* ============ tela de compartilhar ============ */
-const SHARE = { tpl:"mapa", fmt:"story", layer:"dark", title:"", tok:0, names:"1", climb:"1", pr:null };
+const SHARE = { mode:"img", tpl:"mapa", fmt:"story", layer:"dark", title:"", tok:0, names:"1", climb:"1", pr:null, photo:null, vblob:null, vurl:null, busy:false };
 function syncChips(){
-  for(const [id,key,attr] of [["tplChips","tpl","t"],["fmtChips","fmt","f"],["lyChips","layer","l"],["nmChips","names","n"],["clChips","climb","c"]])
+  for(const [id,key,attr] of [["modeChips","mode","m"],["tplChips","tpl","t"],["fmtChips","fmt","f"],["lyChips","layer","l"],["nmChips","names","n"],["clChips","climb","c"]])
     $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset[attr]===SHARE[key]));
-  $("lyBox").style.display = SHARE.tpl==="mapa" ? "" : "none";
-  $("nmBox").style.display = SHARE.tpl!=="adesivo" ? "" : "none";
-  $("clBox").style.display = (SHARE.tpl!=="adesivo" && cur && elevSeries(cur)) ? "" : "none";
-  $("shPrev").classList.toggle("chk", SHARE.tpl==="adesivo");
+  const vid = SHARE.mode==="vid", tpl = SHARE.tpl;
+  $("tplBox").style.display = vid ? "none" : "";
+  $("fmtBox").style.display = vid ? "none" : "";
+  $("fotoBox").style.display = (!vid && tpl==="foto") ? "" : "none";
+  $("lyBox").style.display = (vid || tpl==="mapa") ? "" : "none";
+  $("nmBox").style.display = (vid || (tpl!=="adesivo" && tpl!=="foto")) ? "" : "none";
+  $("clBox").style.display = ((vid || (tpl!=="adesivo")) && cur && elevSeries(cur)) ? "" : "none";
+  $("btnMakeVideo").style.display = vid ? "" : "none";
+  $("btnDownload").textContent = vid ? "Salvar vídeo" : "Salvar imagem";
+  $("shPrev").classList.toggle("chk", !vid && tpl==="adesivo");
+  $("shNote").textContent = vid ? "O vídeo dura uns 14 segundos e é gravado aqui no celular. Deixe esta tela aberta até terminar." : "O modelo Adesivo sai com fundo transparente, para colocar por cima de uma foto nos Stories.";
 }
 async function openShare(){
   if(!cur) return;
-  SHARE.title = periodo(cur.start); SHARE.layer = MAP.layer; SHARE.pr = null;
+  SHARE.title = periodo(cur.start); SHARE.layer = MAP.layer; SHARE.pr = null; SHARE.mode = "img"; invalidateVideo();
   $("shTitle").value = SHARE.title;
   show("share"); syncChips();
   try{ SHARE.pr = await prBadge(cur); }catch(e){}
   renderShare();
 }
+function invalidateVideo(){
+  SHARE.vblob = null;
+  if(SHARE.vurl){ try{ URL.revokeObjectURL(SHARE.vurl); }catch(e){} SHARE.vurl=null; }
+  const v=$("shVideo"); v.pause(); v.removeAttribute("src"); v.style.display="none"; $("shCanvas").style.display="";
+}
 async function renderShare(){
+  if(SHARE.busy) return;
   const tok=++SHARE.tok; $("shSpin").style.display="";
+  if(SHARE.mode==="vid"){
+    invalidateVideo();
+    try{
+      const st = await prepVideo();
+      if(tok!==SHARE.tok) return;
+      const out=$("shCanvas"); out.width=VW; out.height=VH;
+      drawFrame(out.getContext("2d"), st, st.total);
+    }catch(e){ console.error(e); }
+    $("shSpin").style.display="none"; return;
+  }
   const W=1080, H = SHARE.fmt==="story" ? 1920 : 1350;
-  let cv=null;
-  let places=[];
-  if(SHARE.names==="1" && SHARE.tpl!=="adesivo"){ try{ places = await getPlaces(cur); }catch(e){} if(tok!==SHARE.tok) return; }
-  try{ cv = await buildCard(cur, SHARE.tpl, W, H, SHARE.layer, SHARE.title, {places, pr:SHARE.pr, climb:SHARE.climb==="1"}); }catch(e){ console.error(e); }
+  let cv=null, places=[];
+  if(SHARE.names==="1" && (SHARE.tpl==="mapa" || SHARE.tpl==="poster")){ try{ places = await getPlaces(cur); }catch(e){} if(tok!==SHARE.tok) return; }
+  try{ cv = await buildCard(cur, SHARE.tpl, W, H, SHARE.layer, SHARE.title, {places, pr:SHARE.pr, climb:SHARE.climb==="1", photo:SHARE.photo}); }catch(e){ console.error(e); }
   if(tok!==SHARE.tok) return;
   const out=$("shCanvas"); out.width=W; out.height=H;
   const c=out.getContext("2d"); c.clearRect(0,0,W,H); if(cv) c.drawImage(cv,0,0);
   $("shSpin").style.display="none";
 }
 async function shareFile(){
+  const d = new Date(cur.start).toISOString().slice(0,10);
+  if(SHARE.mode==="vid"){
+    if(!SHARE.vblob){ toast("Gere o vídeo primeiro"); return null; }
+    const ext = SHARE.vblob.type.includes("mp4") ? "mp4" : "webm", name=`percurso-video-${d}.${ext}`;
+    return { blob:SHARE.vblob, name, file:new File([SHARE.vblob], name, {type:SHARE.vblob.type}) };
+  }
   const blob = await new Promise(r => $("shCanvas").toBlob(r, "image/png"));
-  const name = `percurso-${SHARE.tpl}-${new Date(cur.start).toISOString().slice(0,10)}.png`;
+  const name = `percurso-${SHARE.tpl}-${d}.png`;
   return { blob, name, file:new File([blob], name, {type:"image/png"}) };
 }
-function chipHandler(id, attr, key, rerender){
-  $(id).addEventListener("click", e => { const b=e.target.closest("button"); if(!b) return; SHARE[key]=b.dataset[attr]; syncChips(); renderShare(); });
+function chipHandler(id, attr, key){
+  $(id).addEventListener("click", e => { const b=e.target.closest("button"); if(!b || SHARE.busy) return; SHARE[key]=b.dataset[attr]; syncChips(); renderShare(); });
 }
-chipHandler("nmChips","n","names"); chipHandler("clChips","c","climb"); chipHandler("tplChips","t","tpl"); chipHandler("fmtChips","f","fmt"); chipHandler("lyChips","l","layer");
+chipHandler("modeChips","m","mode"); chipHandler("nmChips","n","names"); chipHandler("clChips","c","climb"); chipHandler("tplChips","t","tpl"); chipHandler("fmtChips","f","fmt"); chipHandler("lyChips","l","layer");
 let titleT=null;
 $("shTitle").addEventListener("input", e => { SHARE.title=e.target.value; clearTimeout(titleT); titleT=setTimeout(renderShare, 350); });
+$("fotoIn").addEventListener("change", async e => {
+  const f=e.target.files && e.target.files[0]; if(!f) return;
+  try{ SHARE.photo = await createImageBitmap(f); }catch(err){ toast("Não consegui abrir essa foto"); return; }
+  renderShare();
+});
 $("btnShareNow").onclick = async () => {
-  const f = await shareFile();
+  const f = await shareFile(); if(!f) return;
   try{ if(navigator.canShare && navigator.canShare({files:[f.file]})){ await navigator.share({files:[f.file], title:SHARE.title}); return; } }
   catch(e){ if(e && e.name==="AbortError") return; }
-  const a=document.createElement("a"); a.href=URL.createObjectURL(f.blob); a.download=f.name; a.click(); toast("Imagem salva");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(f.blob); a.download=f.name; a.click(); toast("Arquivo salvo");
 };
 $("btnDownload").onclick = async () => {
-  const f = await shareFile();
-  const a=document.createElement("a"); a.href=URL.createObjectURL(f.blob); a.download=f.name; a.click(); toast("Imagem salva");
+  const f = await shareFile(); if(!f) return;
+  const a=document.createElement("a"); a.href=URL.createObjectURL(f.blob); a.download=f.name; a.click(); toast("Arquivo salvo");
 };
+
+/* ============ vídeo do percurso ============ */
+const VW=720, VH=1280, V_INTRO=700, V_RUN=10000, V_OUT=2800;
+const VIDEO_MIMES=["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+let VST=null;
+function bsearch(arr, v){ let lo=0, hi=arr.length-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(arr[m]<=v) lo=m; else hi=m-1; } return lo; }
+async function prepVideo(){
+  const run=cur, layer=SHARE.layer, wantPl=SHARE.names==="1", wantCl=SHARE.climb==="1";
+  const key=[run.id,run.pts.length,layer,wantPl,wantCl,CFG.tema,CFG.peso,SHARE.title,SHARE.pr&&SHARE.pr.label].join("|");
+  if(VST && VST.key===key) return VST;
+  const W=VW, H=VH, reg={x:70,y:260,w:W-140,h:H-260-560};
+  const raw=run.pts, sp=smoothPts(raw), n=sp.length;
+  // tempo e distância em movimento (pausas não contam), ajustados aos totais da corrida
+  const cd=[0], ct=[0];
+  for(let i=1;i<n;i++){
+    if((raw[i][4]||0)!==(raw[i-1][4]||0)){ cd.push(cd[i-1]); ct.push(ct[i-1]); }
+    else { cd.push(cd[i-1]+hav([raw[i-1][1],raw[i-1][2]],[raw[i][1],raw[i][2]])); ct.push(ct[i-1]+(raw[i][0]-raw[i-1][0])/1000); }
+  }
+  const kd=run.dist/Math.max(cd[n-1],1), kt=run.secs/Math.max(ct[n-1],1);
+  const Da=cd.map(v=>v*kd), Ta=ct.map(v=>v*kt), Ttot=Ta[n-1];
+  // fundo e projeção
+  let m=null; try{ m = await mapFull({pts:sp}, W, H, reg, layer); }catch(e){}
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
+  let q, credit="", placesXY=null, places=[];
+  if(wantPl){ try{ places = await getPlaces(run); }catch(e){} }
+  if(m){
+    c.drawImage(m.cv,0,0); credit=LAYERS[layer].credit;
+    if(layer!=="dark"){ c.fillStyle="rgba(8,11,15,.22)"; c.fillRect(0,0,W,H); }
+    let g=c.createLinearGradient(0,0,0,300); g.addColorStop(0,"rgba(8,11,15,.85)"); g.addColorStop(1,"rgba(8,11,15,0)"); c.fillStyle=g; c.fillRect(0,0,W,300);
+    g=c.createLinearGradient(0,H-620,0,H); g.addColorStop(0,"rgba(8,11,15,0)"); g.addColorStop(.45,"rgba(8,11,15,.84)"); g.addColorStop(1,"rgba(8,11,15,.97)"); c.fillStyle=g; c.fillRect(0,H-620,W,620);
+    q = sp.map(p=>m.proj(p[1],p[2]));
+    if(places.length) placesXY = places.map(pl=>m.proj(pl.lat,pl.lon));
+  } else {
+    let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,"#121821"); g.addColorStop(1,"#0a0d11"); c.fillStyle=g; c.fillRect(0,0,W,H);
+    g=c.createRadialGradient(W/2,reg.y+reg.h/2,30,W/2,reg.y+reg.h/2,W*.75); g.addColorStop(0,`rgba(${ACCRGB()},.13)`); g.addColorStop(1,`rgba(${ACCRGB()},0)`); c.fillStyle=g; c.fillRect(0,0,W,H);
+    const pl=places.map(x=>[x.lat,x.lon]);
+    const pr=project(sp.map(p=>[p[1],p[2]]), reg.w, reg.h, 24, pl).map(p=>[p[0]+reg.x,p[1]+reg.y]);
+    q=pr.slice(0,n); if(pl.length) placesXY=pr.slice(n);
+  }
+  if(placesXY){ const nPl=drawPlaces(c, places, placesXY, {x0:30,x1:W-30,y0:reg.y-10,y1:H-560-20}, W, q, 20); if(nPl && !credit) credit="Lugares © OpenStreetMap"; }
+  // traçado fraco (mostra por onde o ponto vai passar)
+  const sg=sp.map(p=>p[4]||0);
+  const pathOf=(ctx,from,to,extra)=>{ ctx.beginPath(); ctx.moveTo(q[from][0],q[from][1]); for(let i=from+1;i<=to;i++){ if(sg[i]!==sg[i-1]) ctx.moveTo(q[i][0],q[i][1]); else ctx.lineTo(q[i][0],q[i][1]); } if(extra) ctx.lineTo(extra[0],extra[1]); };
+  c.save(); c.lineJoin="round"; c.lineCap="round"; c.strokeStyle="rgba(255,255,255,.22)"; c.lineWidth=7; pathOf(c,0,n-1); c.stroke(); c.restore();
+  // textos fixos do topo
+  txt(c, SHARE.title||periodo(run.start), 60, 112, {size:54, weight:800, shadow:12});
+  txt(c, fmtDate(run.start).replace(" às "," · "), 60, 154, {size:27, weight:500, color:"rgba(255,255,255,.72)", shadow:10});
+  // elevação / calorias
+  const es=elevSeries(run); let climb=null, gain=null;
+  if(es){
+    climb=sp.map((_,i)=> i>0 && sg[i]===sg[i-1] && es.g[i]>=CLIMB);
+    gain=[]; let gsum=0, ref=es.alt[0]; for(let i=0;i<n;i++){ const a=es.alt[i]; if(a>ref+2){ gsum+=a-ref; ref=a; } else if(a<ref-2) ref=a; gain.push(gsum); }
+    const tot=elevGain(run), f = gsum>0 ? tot/gsum : 1; gain=gain.map(v=>v*f);
+    if(wantCl && climb.some(Boolean)){
+      txt(c, "subida", W-60, 112, {size:22, weight:600, color:"#ffb020", align:"right", shadow:10});
+      c.save(); c.font=`600 22px ${FONT}`; const lw=c.measureText("subida").width; c.fillStyle="#ffb020"; c.fillRect(W-60-lw-38, 101, 28, 6); c.restore();
+    }
+  }
+  const kTot=kcalOf(run, CFG.peso);
+  // placas de km
+  const marks=[]; const nK=Math.floor(run.dist/1000), plates=[];
+  const hitRoute = r => q.some(p=>p[0]>r.x-8&&p[0]<r.x+r.w+8&&p[1]>r.y-8&&p[1]<r.y+r.h+8);
+  for(let k=1;k<=nK;k++){
+    const i=Math.max(1, bsearch(Da,k*1000)+1); if(i>=n) break;
+    const f=(k*1000-Da[i-1])/Math.max(Da[i]-Da[i-1],1e-6);
+    const x=q[i-1][0]+(q[i][0]-q[i-1][0])*f, y=q[i-1][1]+(q[i][1]-q[i-1][1])*f, t=Ta[i-1]+(Ta[i]-Ta[i-1])*f;
+    const label=`${k} km · ${fmtTime(t)}`;
+    c.font=`700 24px ${FONT}`; const w=c.measureText(label).width+28, h=40;
+    const cands=[[-w/2,-64],[-w/2,26],[18,-20],[-18-w,-20],[18,-64],[-18-w,-64],[18,24],[-18-w,24]];
+    let pick=cands[0];
+    for(const cd0 of cands){
+      const r={x:x+cd0[0],y:y+cd0[1],w,h};
+      if(r.x<20||r.x+w>W-20||r.y<reg.y-40||r.y+h>H-580) continue;
+      if(hitRoute(r)||plates.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y)) continue;
+      pick=cd0; break;
+    }
+    const pl={x:x+pick[0],y:y+pick[1],w,h}; plates.push(pl);
+    marks.push({k,x,y,t,label,pl});
+  }
+  VST={key,run,W,H,q,sg,Da,Ta,Ttot,n,climb:wantCl?climb:null,gain,kTot,marks,credit,bg:cv,hasAlt:!!es,wantCl,
+       stats: [["tempo"],["ritmo /km"]].concat(es?[["subida"]]:[]).concat(kTot?[["kcal"]]:[]),
+       total:V_INTRO+V_RUN+V_OUT, reg};
+  return VST;
+}
+function drawFrame(c, st, tms){
+  const {W,H,q,sg,Da,Ta,Ttot,n,run}=st;
+  c.clearRect(0,0,W,H); c.drawImage(st.bg,0,0);
+  const prog=Math.max(0,Math.min(1,(tms-V_INTRO)/V_RUN)), tm=prog*Ttot;
+  const i=Math.min(n-1,bsearch(Ta,tm));
+  const j=Math.min(n-1,i+1), f=(j>i&&Ta[j]>Ta[i]) ? Math.min(1,(tm-Ta[i])/(Ta[j]-Ta[i])) : 0;
+  const hx=q[i][0]+(q[j][0]-q[i][0])*(sg[j]===sg[i]?f:0), hy=q[i][1]+(q[j][1]-q[i][1])*(sg[j]===sg[i]?f:0);
+  const dnow=Da[i]+(Da[j]-Da[i])*f;
+  // rastro percorrido
+  if(i>=1 || f>0){
+    c.save(); c.lineJoin="round"; c.lineCap="round";
+    const path=()=>{ c.beginPath(); c.moveTo(q[0][0],q[0][1]); for(let k=1;k<=i;k++){ if(sg[k]!==sg[k-1]) c.moveTo(q[k][0],q[k][1]); else c.lineTo(q[k][0],q[k][1]); } if(f>0&&sg[j]===sg[i]) c.lineTo(hx,hy); };
+    c.strokeStyle="rgba(5,8,11,.6)"; c.lineWidth=17; path(); c.stroke();
+    c.strokeStyle=ACC(); c.lineWidth=10; path(); c.stroke();
+    if(st.climb){
+      c.strokeStyle="#ffb020"; c.beginPath(); let on=false;
+      for(let k=1;k<=i;k++){ if(st.climb[k]){ if(!on){ c.moveTo(q[k-1][0],q[k-1][1]); on=true; } c.lineTo(q[k][0],q[k][1]); } else on=false; }
+      c.stroke();
+    }
+    c.restore();
+  }
+  // placas de km
+  for(const m of st.marks){
+    if(tm<m.t) continue;
+    const age=Math.min(1,((tm-m.t)/Ttot*V_RUN)/350), e=1-Math.pow(1-age,3);
+    c.save(); c.globalAlpha=e; c.beginPath(); c.arc(m.x,m.y,9,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); c.lineWidth=4; c.strokeStyle="rgba(8,11,15,.85)"; c.stroke();
+    const p=m.pl, cx=p.x+p.w/2, cy=p.y+p.h/2; c.translate(cx,cy+(1-e)*10); c.scale(.85+.15*e,.85+.15*e); c.translate(-cx,-cy);
+    c.fillStyle="rgba(10,14,19,.88)"; c.beginPath(); if(c.roundRect) c.roundRect(p.x,p.y,p.w,p.h,20); else c.rect(p.x,p.y,p.w,p.h); c.fill();
+    c.lineWidth=2; c.strokeStyle=`rgba(${ACCRGB()},.9)`; c.stroke();
+    c.font=`700 24px ${FONT}`; c.fillStyle="#fff"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(m.label,cx,cy+2);
+    c.restore();
+  }
+  // ponto (você)
+  const pulse=(tms%1100)/1100;
+  c.save(); c.beginPath(); c.arc(hx,hy,16+pulse*26,0,Math.PI*2); c.fillStyle=`rgba(${ACCRGB()},${(0.38*(1-pulse)).toFixed(3)})`; c.fill();
+  c.beginPath(); c.arc(hx,hy,15,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); c.lineWidth=5; c.strokeStyle=ACC(); c.stroke(); c.restore();
+  // números ao vivo
+  const y0=H-533, sh={shadow:10};
+  const distTxt=fmtKm(dnow), distFinal=fmtKm(run.dist);
+  c.save(); c.font=`800 190px ${FONT}`; if("letterSpacing" in c) c.letterSpacing="-3px"; const wFin=c.measureText(distFinal).width; c.restore();
+  txt(c, distTxt, 60, y0+167, {size:190, weight:800, spacing:-3, ...sh});
+  txt(c, "km", 60+wFin+16, y0+167, {size:64, weight:600, color:ACC(), ...sh});
+  let pace="--:--";
+  if(dnow>=100){
+    const t1=tm, k0=bsearch(Ta,Math.max(0,tm-30)), d0=Da[k0], t0=Ta[k0];
+    pace = dnow-d0>10 && t1-t0>3 ? fmtPace((t1-t0)/((dnow-d0)/1000)) : fmtPace(tm/(dnow/1000));
+  }
+  if(prog>=1) pace=fmtPace(run.secs/(run.dist/1000));   // no fim mostra o ritmo médio, igual à imagem
+  const vals=[fmtTime(tm), pace];
+  if(st.hasAlt) vals.push("+"+Math.round(st.gain[i]+(st.gain[j]-st.gain[i])*f)+" m");
+  if(st.kTot) vals.push(String(Math.round(st.kTot*(Ttot>0?tm/Ttot:0))));
+  const cols=vals.length, colW=(W-120)/cols, vs=cols>=4?40:50, ly=y0+235, vy=y0+288;
+  const labels=st.stats.map(s=>s[0]);
+  vals.forEach((v,k)=>{ txt(c, labels[k], 60+k*colW, ly, {size:21, weight:500, color:"rgba(255,255,255,.62)", ...sh}); txt(c, v, 60+k*colW, vy, {size:vs, weight:700, ...sh}); });
+  txt(c, "Percurso", W-60, H-34, {size:24, weight:700, color:ACC(), align:"right", ...sh});
+  if(st.credit) txt(c, st.credit, 16, H-12, {size:13, weight:400, color:"rgba(255,255,255,.5)"});
+  // final: selo de recorde
+  const out=Math.max(0,Math.min(1,(tms-V_INTRO-V_RUN)/500));
+  if(SHARE.pr && out>0){
+    const b=SHARE.pr, text=b.first ? "Primeiro "+b.label : "Recorde "+b.label+" · -"+fmtTime(b.gain);
+    c.save(); c.globalAlpha=out; c.translate(0,(1-out)*14); pill(c, 60, 176, text, 26); c.restore();
+  }
+}
+async function recordVideo(){
+  if(SHARE.busy) return;
+  if(!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream){ toast("Este navegador não consegue gravar vídeo"); return; }
+  SHARE.busy=true; const btn=$("btnMakeVideo"); btn.disabled=true;
+  try{
+    const st=await prepVideo();
+    const mt=VIDEO_MIMES.find(m=>MediaRecorder.isTypeSupported(m))||"";
+    const cv=document.createElement("canvas"); cv.width=VW; cv.height=VH; const c=cv.getContext("2d");
+    drawFrame(c, st, 0);
+    const stream=cv.captureStream(30);
+    const rec=new MediaRecorder(stream, mt ? {mimeType:mt, videoBitsPerSecond:4500000} : {videoBitsPerSecond:4500000});
+    const chunks=[]; rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    const stopped=new Promise(res=>{ rec.onstop=res; });
+    const pc=$("shCanvas"); pc.width=VW; pc.height=VH; const px=pc.getContext("2d");
+    invalidateVideo(); $("shSpin").style.display="none";
+    rec.start(200);
+    const t0=performance.now(); let last=-1e9;
+    await new Promise(res=>{
+      const loop=()=>{
+        const now=performance.now(), t=now-t0;
+        if(now-last>=32){ last=now; drawFrame(c, st, Math.min(t,st.total)); px.drawImage(cv,0,0); btn.textContent=`Gravando... ${Math.max(0,Math.ceil((st.total-t)/1000))} s`; }
+        if(t>=st.total+200){ res(); return; }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    rec.stop(); await stopped;
+    const type=(rec.mimeType||mt||"video/webm").split(";")[0];
+    SHARE.vblob=new Blob(chunks,{type}); SHARE.vurl=URL.createObjectURL(SHARE.vblob);
+    const v=$("shVideo"); v.src=SHARE.vurl; v.style.display=""; $("shCanvas").style.display="none";
+    v.play().catch(()=>{});
+    if(!type.includes("mp4")) toast("Seu celular gravou em WebM. O Instagram pode não aceitar esse formato.");
+  }catch(e){ console.error(e); toast("Não consegui gravar o vídeo neste celular"); }
+  SHARE.busy=false; btn.disabled=false; btn.textContent="Gerar vídeo novamente";
+}
+$("btnMakeVideo").onclick = recordVideo;
 
 /* ============ GPX ============ */
 function exportGpx(){
@@ -912,6 +1253,17 @@ $("btnPause").onclick = pauseResume;
 $("btnStop").onclick = () => { if(confirm("Finalizar e salvar a corrida?")) finishRun(); };
 $("back").onclick = () => { if(curView==="share") openDetail(cur); else show("home"); };
 $("btnShare").onclick = openShare;
+$("btnSet").onclick = () => { $("cfgPeso").value = CFG.peso || ""; renderThemes(); show("set"); };
+$("cfgPeso").addEventListener("input", e => { const v=parseFloat(String(e.target.value).replace(",",".")); CFG.peso = (v>=30 && v<=250) ? v : 0; saveCfg(); });
+function renderThemes(){
+  $("cfgTema").innerHTML = "";
+  for(const k in THEMES){
+    const b=document.createElement("button"); b.style.background=THEMES[k][0]; b.setAttribute("aria-label","Cor "+k); if(k===CFG.tema) b.className="on";
+    b.onclick = () => { CFG.tema=k; saveCfg(); applyTheme(); renderThemes(); };
+    $("cfgTema").appendChild(b);
+  }
+}
+window.addEventListener("resize", () => { if(MAP.live) MAP.live.invalidateSize(); if(MAP.det) MAP.det.invalidateSize(); });
 $("btnLayerL").onclick = nextLayer;
 $("btnLayerD").onclick = nextLayer;
 $("btnFollow").onclick = () => { MAP.follow=true; $("btnFollow").classList.add("on"); if(MAP.me && MAP.live) MAP.live.setView(MAP.me, Math.max(MAP.live.getZoom(),16), {animate:true}); };
