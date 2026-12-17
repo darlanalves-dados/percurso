@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#0f1318">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="leaflet.css">
-<title>Percurso</title>
+<title>Largou</title>
 <style>
 :root{--accrgb:45,212,168;--bg:#0f1318;--card:#171c23;--line:#252c36;--txt:#eef1f5;--mut:#8b95a3;--acc:#2dd4a8;--acc2:#1aa883;--red:#ef5350;--yel:#f5b83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,6 +40,12 @@ canvas.route{width:100%;aspect-ratio:1/1;background:#11161c;border:1px solid var
 .dot.ok{background:var(--acc)}.dot.mid{background:var(--yel)}.dot.bad{background:var(--red)}
 .item{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px}
 .item .t{font-weight:600}.item .s{font-size:13px;color:var(--mut);margin-top:2px}
+.sport{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sbtn{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:16px;padding:18px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}
+.sbtn:active{transform:scale(.97)}
+.sbtn svg{width:52px;height:52px;color:var(--acc);flex:none}
+.sico{width:34px;height:34px;flex:none;color:var(--acc);display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.05)}
+.sico svg{width:22px;height:22px}
 .item .d{margin-left:auto;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .sec-title{font-size:13px;color:var(--mut);margin:22px 0 10px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -94,7 +101,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 </head>
 <body>
 <header>
-  <h1 id="title">Percurso</h1><span class="sp"></span>
+  <h1 id="title">Largou</h1><span class="sp"></span>
   <button class="link" id="btnSet">Ajustes</button>
   <button class="link" id="back" style="display:none">Voltar</button>
 </header>
@@ -105,8 +112,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="panel" style="margin-bottom:14px">
     <div class="gps"><span class="dot" id="gpsDotH"></span><span id="gpsTxtH">GPS desligado</span></div>
     <div style="height:12px"></div>
-    <button class="btn" id="btnStart">Iniciar corrida</button>
-    <div class="note">Mantenha o app aberto durante a corrida. A tela fica acesa sozinha enquanto grava.</div>
+    <div class="sport">
+      <button class="sbtn" id="btnStart" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="9" r="4.2" fill="currentColor" stroke="none"/><path d="M27 17l-7 5-5 9"/><path d="M27 17l5 7 7 2"/><path d="M20 22l4 8-1 11"/><path d="M15 31l-7 3"/><path d="M24 30l8 4 1 7"/></svg><span>Corrida</span></button>
+      <button class="sbtn" id="btnBike" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="32" r="8"/><circle cx="37" cy="32" r="8"/><path d="M11 32l7-14h13l6 14"/><path d="M18 18l7 14 6-14"/><path d="M14 18h6"/><path d="M29 13h5l3 5"/></svg><span>Ciclismo</span></button>
+    </div>
+    <div class="note">Escolha a modalidade para começar. Mantenha o app aberto durante a atividade, a tela fica acesa sozinha enquanto grava.</div>
   </div>
   <div id="resumeBox" style="display:none;margin-bottom:14px" class="panel">
     <div style="font-weight:600;margin-bottom:6px">Corrida não finalizada</div>
@@ -115,7 +125,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   </div>
   <div class="grid3 panel" style="margin-bottom:6px" id="totals"></div>
   <div id="recBox" style="display:none"><div class="sec-title">Recordes pessoais</div><div class="panel" id="recList" style="padding:6px 14px"></div></div>
-  <div class="sec-title">Corridas salvas</div>
+  <div class="sec-title">Atividades salvas</div>
   <div id="list"></div>
 </section>
 
@@ -125,9 +135,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="timer" id="timer">00:00</div>
   <div class="dist"><span class="big" id="dist" style="color:var(--txt)">0,00</span> km</div>
   <div class="grid3 panel" id="recStats" style="margin-bottom:10px;padding:12px">
-    <div class="stat"><div class="v" id="pace">--:--</div><div class="l">ritmo atual</div></div>
-    <div class="stat"><div class="v" id="avg">--:--</div><div class="l">média</div></div>
-    <div class="stat"><div class="v" id="spd">0,0</div><div class="l">km/h</div></div>
+    <div class="stat"><div class="v" id="pace">--:--</div><div class="l" id="lPace">ritmo atual</div></div>
+    <div class="stat"><div class="v" id="avg">--:--</div><div class="l" id="lAvg">média</div></div>
+    <div class="stat"><div class="v" id="spd">0,0</div><div class="l" id="lSpd">km/h</div></div>
     <div class="stat" id="kcalS" style="display:none"><div class="v" id="kcalV">0</div><div class="l">kcal</div></div>
   </div>
   <div class="proj" id="projLine"></div>
@@ -144,12 +154,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="grid3 panel" style="margin-bottom:14px">
     <div class="stat"><div class="v" id="dDist">0</div><div class="l">km</div></div>
     <div class="stat"><div class="v" id="dTime">0</div><div class="l">tempo</div></div>
-    <div class="stat"><div class="v" id="dPace">0</div><div class="l">ritmo médio</div></div>
+    <div class="stat"><div class="v" id="dPace">0</div><div class="l" id="dPaceL">ritmo médio</div></div>
   </div>
-  <div class="grid3 panel" id="dKcalBox" style="display:none;margin-bottom:14px;--cols:2">
-    <div class="stat"><div class="v" id="dKcal">0</div><div class="l">kcal estimadas</div></div>
-    <div class="stat"><div class="v" id="dSpd">0</div><div class="l">km/h médios</div></div>
-  </div>
+  <div class="grid3 panel" id="dKcalBox" style="display:none;margin-bottom:14px;--cols:2"></div>
   <div id="prBox" style="display:none"></div>
   <div class="mapbox"><div class="map" id="detMap"></div><div class="mapbtns"><button id="btnLayerD">Mapa</button></div></div>
   <div style="height:14px"></div>
@@ -159,7 +166,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="note panel" id="projBox" style="display:none;margin:0 0 14px"></div>
   <div id="elevBox" style="display:none"><div class="sec-title">Elevação, subidas em amarelo</div><div class="panel"><canvas id="elevCv" style="width:100%;height:auto;display:block"></canvas><div class="note" id="elevSum" style="margin-top:8px"></div></div></div>
   <div class="sec-title">Parciais por km</div>
-  <div class="panel"><table><thead><tr><th>Km</th><th>Tempo</th><th>Ritmo</th></tr></thead><tbody id="splits"></tbody></table></div>
+  <div class="panel"><table><thead><tr><th>Km</th><th>Tempo</th><th id="thPace">Ritmo</th></tr></thead><tbody id="splits"></tbody></table></div>
 </section>
 
 <!-- AJUSTES -->
@@ -172,7 +179,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
   <div class="note">A cor vale para o app, para a imagem e para o vídeo de compartilhar.</div>
   <div class="sec-title">Dicas para o GPS não parar</div>
   <div class="note" style="line-height:1.5">
-    Deixe o Percurso aberto e a tela ligada durante a corrida. Se bloquear o celular ou abrir outro app, o navegador pausa o GPS e a corrida perde trechos. Para economizar bateria, use o botão <b>Tela escura</b> na gravação.<br><br>
+    Deixe o Largou aberto e a tela ligada durante a corrida. Se bloquear o celular ou abrir outro app, o navegador pausa o GPS e a corrida perde trechos. Para economizar bateria, use o botão <b>Tela escura</b> na gravação.<br><br>
     <b>Samsung e Android:</b> em Configurações, Aplicativos, Chrome, Bateria, escolha "Sem restrições". Em Localização, deixe "Usar localização precisa" ligado.<br><br>
     <b>iPhone:</b> use o Safari. Em Ajustes, Tela e Brilho, Bloqueio Automático, escolha "Nunca" enquanto corre, e em Privacidade, Serviços de Localização, Safari, ative "Localização precisa".
   </div>
@@ -233,13 +240,14 @@ function fmtDate(ts){
   const dias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
   return `${dias[d.getDay()]}, ${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} às ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
-function periodo(ts){
-  const h = new Date(ts).getHours();
-  return h<12 ? "Corrida da manhã" : h<18 ? "Corrida da tarde" : "Corrida da noite";
+function periodo(ts, run){
+  const h = new Date(ts).getHours(), w = run && run.sport==="bike" ? "Pedalada" : "Corrida";
+  return h<12 ? w+" da manhã" : h<18 ? w+" da tarde" : w+" da noite";
 }
 
 /* ============ ajustes e tema ============ */
 const THEMES = { verde:["#2dd4a8","#1aa883","45,212,168"], azul:["#4da3ff","#2f86e0","77,163,255"], rosa:["#ff6fae","#e0508f","255,111,174"], roxo:["#a78bfa","#8b6ff0","167,139,250"] };
+const APP = "Largou";
 const CFG = (()=>{ try{ const c=JSON.parse(localStorage.getItem("percurso.cfg")||"{}"); return { peso:+c.peso>0?+c.peso:0, tema:THEMES[c.tema]?c.tema:"verde" }; }catch(e){ return {peso:0,tema:"verde"}; } })();
 function saveCfg(){ try{ localStorage.setItem("percurso.cfg", JSON.stringify(CFG)); }catch(e){} }
 const ACC = () => THEMES[CFG.tema][0];
@@ -327,8 +335,11 @@ function startWatch(){
 }
 function stopWatch(){ if(S.watch!=null){ navigator.geolocation.clearWatch(S.watch); S.watch=null; } }
 
-function startRun(){
+function startRun(sport){
   if(!startWatch()) return;
+  S.sport = sport==="bike" ? "bike" : "run"; S.maxSpd = 0;
+  const bk = S.sport==="bike";
+  $("lPace").textContent = bk ? "km/h agora" : "ritmo atual"; $("lAvg").textContent = bk ? "km/h médios" : "média"; $("lSpd").textContent = bk ? "máxima km/h" : "km/h";
   Object.assign(S, {rec:true, paused:false, start:Date.now(), pausedAt:0, pausedTotal:0, pts:[], dist:0, last:null, seg:0});
   S.lastFix = Date.now(); S.hiddenAt = 0;
   lockScreen();
@@ -356,7 +367,8 @@ function tickUI(){
     if(!S.gapToast){ S.gapToast = true; toast("GPS parado. Mantenha o app aberto e a tela ligada."); }
   } else if(gap <= 30) S.gapToast = false;
   const warm = S.dist >= 100;     // nos primeiros 100 m o GPS ainda oscila, então o ritmo fica oculto
-  $("avg").textContent = warm ? fmtPace(el/(S.dist/1000)) : "--:--";
+  const bk = S.sport==="bike";
+  $("avg").textContent = warm ? (bk ? fmtSpd(S.dist/el*3.6) : fmtPace(el/(S.dist/1000))) : (bk ? "0,0" : "--:--");
   const now = Date.now(), win = S.pts.filter(p=>now-p[0] <= 25000);
   let pace = "--:--", spd = 0;
   if(warm && !S.paused && win.length>=2){
@@ -364,21 +376,23 @@ function tickUI(){
     const dt = (win[win.length-1][0]-win[0][0])/1000;
     if(dt>3 && d>5){ pace = fmtPace(dt/(d/1000)); spd = d/dt*3.6; }
   }
-  $("pace").textContent = pace; $("spd").textContent = warm ? spd.toFixed(1).replace(".",",") : "0,0";
-  const kc = CFG.peso ? kcalOf({pts:S.pts}, CFG.peso) : null;
+  if(warm && spd>S.maxSpd && spd<90) S.maxSpd = spd;
+  if(bk){ $("pace").textContent = warm ? fmtSpd(spd) : "0,0"; $("spd").textContent = fmtSpd(S.maxSpd); }
+  else { $("pace").textContent = pace; $("spd").textContent = warm ? spd.toFixed(1).replace(".",",") : "0,0"; }
+  const kc = CFG.peso ? kcalOf({pts:S.pts, sport:S.sport}, CFG.peso) : null;
   $("kcalS").style.display = CFG.peso ? "" : "none";
   $("recStats").style.setProperty("--cols", CFG.peso ? 4 : 3);
   if(CFG.peso) $("kcalV").textContent = kc==null ? "0" : kc;
-  $("projLine").textContent = projLine(el, S.dist, kc);
+  $("projLine").textContent = bk ? "" : projLine(el, S.dist, kc);
   if(MAP.live) drawRouteOnMap(MAP.live, S.pts);
   if(S.pts.length && S.pts.length%10===0) saveDraft();
 }
 function saveDraft(){
-  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({start:S.start, pausedTotal:S.pausedTotal, pausedAt:S.paused?S.pausedAt:0, pts:S.pts, dist:S.dist, at:Date.now()})); }catch(e){}
+  try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({sport:S.sport, start:S.start, pausedTotal:S.pausedTotal, pausedAt:S.paused?S.pausedAt:0, pts:S.pts, dist:S.dist, at:Date.now()})); }catch(e){}
 }
 function buildRun(){
   const secs = elapsed();
-  return { id: S.start, start: S.start, secs: Math.round(secs), dist: Math.round(S.dist), pts: S.pts.slice() };
+  return { id: S.start, start: S.start, secs: Math.round(secs), dist: Math.round(S.dist), pts: S.pts.slice(), sport: S.sport==="bike" ? "bike" : "run" };
 }
 async function finishRun(){
   $("dim").style.display="none";
@@ -387,9 +401,9 @@ async function finishRun(){
   clearInterval(S.tick); stopWatch(); S.rec=false;
   try{ S.wake && S.wake.release(); }catch(e){} S.wake=null;
   localStorage.removeItem(DRAFT_KEY);
-  if(run.dist < 20){ toast("Corrida muito curta, não foi salva."); show("home"); return; }
+  if(run.dist < 20){ toast("Atividade muito curta, não foi salva."); show("home"); return; }
   await DB.put(run);
-  toast("Corrida salva");
+  toast(isBike(run) ? "Pedalada salva" : "Corrida salva");
   openDetail(run);
 }
 
@@ -553,22 +567,23 @@ function show(v){
   for(const k in views) $(views[k]).classList.toggle("on", k===v);
   $("back").style.display = (v==="det" || v==="share" || v==="set") ? "" : "none";
   $("btnSet").style.display = v==="home" ? "" : "none";
-  $("title").textContent = v==="rec" ? "Gravando" : v==="det" ? "Corrida" : v==="share" ? "Compartilhar" : v==="set" ? "Ajustes" : "Percurso";
+  $("title").textContent = v==="rec" ? "Gravando" : v==="det" ? "Corrida" : v==="share" ? "Compartilhar" : v==="set" ? "Ajustes" : APP;
   if(v==="home") renderHome();
   $("v-" + (v)).scrollTop = 0; document.querySelector("main").scrollTop = 0;
 }
+const ICO_RUN=`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="30" cy="9" r="4.2" fill="currentColor" stroke="none"/><path d="M27 17l-7 5-5 9"/><path d="M27 17l5 7 7 2"/><path d="M20 22l4 8-1 11"/><path d="M15 31l-7 3"/><path d="M24 30l8 4 1 7"/></svg>`, ICO_BIKE=`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="32" r="8"/><circle cx="37" cy="32" r="8"/><path d="M11 32l7-14h13l6 14"/><path d="M18 18l7 14 6-14"/><path d="M14 18h6"/><path d="M29 13h5l3 5"/></svg>`;
 async function renderHome(){
   const runs = await DB.all();
   const tot = runs.reduce((a,r)=>({d:a.d+r.dist,t:a.t+r.secs}),{d:0,t:0});
   $("totals").innerHTML = `
-    <div class="stat"><div class="v">${runs.length}</div><div class="l">corridas</div></div>
+    <div class="stat"><div class="v">${runs.length}</div><div class="l">atividades</div></div>
     <div class="stat"><div class="v">${(tot.d/1000).toFixed(1).replace(".",",")}</div><div class="l">km no total</div></div>
     <div class="stat"><div class="v">${fmtTime(tot.t)}</div><div class="l">tempo total</div></div>`;
   renderRecords(runs);
-  $("list").innerHTML = runs.length ? "" : `<div class="empty">Nenhuma corrida salva ainda.<br>Toque em Iniciar corrida e saia para correr.</div>`;
+  $("list").innerHTML = runs.length ? "" : `<div class="empty">Nenhuma atividade salva ainda.<br>Toque em Corrida ou Ciclismo e saia para largar.</div>`;
   runs.forEach(r => {
     const e = document.createElement("div"); e.className="item";
-    e.innerHTML = `<div><div class="t">${periodo(r.start)}</div><div class="s">${fmtDate(r.start)} · ${fmtTime(r.secs)} · ${fmtPace(r.secs/(r.dist/1000))}/km</div></div><div class="d">${fmtKm(r.dist)}<span style="font-size:12px;color:var(--mut)"> km</span></div>`;
+    e.innerHTML = `<div class="sico">${isBike(r)?ICO_BIKE:ICO_RUN}</div><div><div class="t">${periodo(r.start,r)}</div><div class="s">${fmtDate(r.start)} · ${fmtTime(r.secs)} · ${isBike(r)?fmtSpd(avgSpd(r))+" km/h":fmtPace(r.secs/(r.dist/1000))+"/km"}</div></div><div class="d">${fmtKm(r.dist)}<span style="font-size:12px;color:var(--mut)"> km</span></div>`;
     e.onclick = () => openDetail(r); $("list").appendChild(e);
   });
 }
@@ -577,21 +592,29 @@ function openDetail(run){
   $("detDate").textContent = fmtDate(run.start);
   $("dDist").textContent = fmtKm(run.dist);
   $("dTime").textContent = fmtTime(run.secs);
-  $("dPace").textContent = fmtPace(run.secs/(run.dist/1000));
+  const bk = isBike(run);
+  $("title").textContent = bk ? "Ciclismo" : "Corrida";
+  $("dPace").textContent = bk ? fmtSpd(avgSpd(run)) : fmtPace(run.secs/(run.dist/1000));
+  $("dPaceL").textContent = bk ? "km/h médios" : "ritmo médio";
+  $("thPace").textContent = bk ? "km/h" : "Ritmo";
   if(!MAP.det) MAP.det = makeMap($("detMap"));
   setTimeout(()=>{ MAP.det.invalidateSize(); drawRouteOnMap(MAP.det, smoothPts(run.pts), {fit:true, markers:true, climbs:run}); }, 60);
   drawElev(run); renderPR(run);
   const kc = kcalOf(run, CFG.peso);
-  $("dKcalBox").style.display = kc ? "" : "none";
-  if(kc){ $("dKcal").textContent = kc; $("dSpd").textContent = (run.dist/run.secs*3.6).toFixed(1).replace(".",","); }
+  const stt = [];
+  if(kc) stt.push([kc, "kcal estimadas", "dKcal"]);
+  stt.push(bk ? [fmtSpd(maxSpd(run)), "máxima km/h", "dSpd"] : [fmtSpd(avgSpd(run)), "km/h médios", "dSpd"]);
+  $("dKcalBox").style.display = (kc || bk) ? "" : "none";
+  $("dKcalBox").style.setProperty("--cols", stt.length);
+  $("dKcalBox").innerHTML = stt.map(x=>`<div class="stat"><div class="v" id="${x[2]}">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("");
   const pace = run.secs/(run.dist/1000), pj = [[5000,"5 km"],[10000,"10 km"],[21097,"meia maratona"]].filter(x=>x[0]>run.dist);
-  $("projBox").style.display = (run.dist>=800 && pj.length) ? "" : "none";
+  $("projBox").style.display = (!bk && run.dist>=800 && pj.length) ? "" : "none";
   $("projBox").textContent = "Pelo seu ritmo médio: " + pj.map(x => `${x[1]} em ${fmtTime(pace*x[0]/1000)}`).join(" · ") + ".";
   const sp = splitsOk(run);
   $("splits").innerHTML = sp.length ? sp.map(s => {
     const label = s.partial ? (s.partial/1000).toFixed(2).replace(".",",") : s.km;
     const pace = s.partial ? s.secs/(s.partial/1000) : s.secs;
-    return `<tr><td>${label}</td><td>${fmtTime(s.secs)}</td><td>${fmtPace(pace)}</td></tr>`;
+    return `<tr><td>${label}</td><td>${fmtTime(s.secs)}</td><td>${bk ? fmtSpd(3600/pace) : fmtPace(pace)}</td></tr>`;
   }).join("") : `<tr><td colspan="3" style="text-align:center;color:var(--mut)">Corrida menor que 1 km</td></tr>`;
 }
 
@@ -624,6 +647,7 @@ function vo2(v){   // v em m/min; ml/kg/min
 }
 function kcalOf(run, kg){
   kg=+kg; if(!(kg>=30)) return null;
+  if(isBike(run)) return kcalBike(run, kg);
   const p=run.pts; if(!p || p.length<2) return null;
   let k=0, d=0, t=0;
   const flush=()=>{ if(t>=3 && d>0) k += vo2(d/t*60)*kg/1000*5*(t/60); d=0; t=0; };
@@ -633,6 +657,33 @@ function kcalOf(run, kg){
     if(t>=20) flush();
   }
   flush(); return Math.round(k);
+}
+const isBike = r => !!r && r.sport==="bike";
+const fmtSpd = v => (isFinite(v)&&v>0 ? v : 0).toFixed(1).replace(".",",");
+const avgSpd = r => r.secs>0 ? r.dist/r.secs*3.6 : 0;
+/* MET do ciclismo por velocidade (Compendium of Physical Activities): kcal = MET x kg x horas */
+function metBike(v){ return v<16?4.0 : v<19.3?6.8 : v<22.5?8.0 : v<25.7?10.0 : v<32.2?12.0 : 15.8; }
+function kcalBike(run, kg){
+  const p=run.pts; if(!p || p.length<2) return null;
+  let k=0, d=0, t=0;
+  const flush=()=>{ if(t>=3 && d>0){ const v=d/t*3.6; k += metBike(v)*kg*(t/3600); } d=0; t=0; };
+  for(let i=1;i<p.length;i++){
+    if((p[i][4]||0)!==(p[i-1][4]||0)){ flush(); continue; }
+    d += hav([p[i-1][1],p[i-1][2]],[p[i][1],p[i][2]]); t += (p[i][0]-p[i-1][0])/1000;
+    if(t>=20) flush();
+  }
+  flush(); return Math.round(k);
+}
+function maxSpd(run){
+  const p=run.pts; let best=0, j=0;
+  for(let i=1;i<p.length;i++){
+    if((p[i][4]||0)!==(p[j][4]||0)){ j=i; continue; }
+    while(j<i-1 && p[i][0]-p[j+1][0]>=15000) j++;
+    const dt=(p[i][0]-p[j][0])/1000; if(dt<10) continue;
+    let d=0; for(let q=j+1;q<=i;q++) d+=hav([p[q-1][1],p[q-1][2]],[p[q][1],p[q][2]]);
+    const v=d/dt*3.6; if(v>best && v<90) best=v;
+  }
+  return best;
 }
 const PROJ_D = [[1000,"1 km"],[3000,"3 km"],[5000,"5 km"],[10000,"10 km"],[21097,"meia maratona"]];
 function projLine(secs, dist, kcal){
@@ -721,7 +772,8 @@ function bestTime(run, D){
   BT.set(key,best); return best;
 }
 function prList(run, runs){
-  const out=[];
+  const out=[]; if(isBike(run)) return out;
+  runs = runs.filter(r=>!isBike(r));
   for(const [D,label] of PR_DISTS){
     const t=bestTime(run,D); if(t==null) continue;
     let prev=null;
@@ -742,15 +794,28 @@ async function renderPR(run){
   box.innerHTML = `<div class="pr">${STAR}<div><b>${b.first ? "Primeiro "+b.label+" registrado" : "Meta batida: novo recorde de "+b.label}</b><span>${fmtTime(b.t)}${b.first ? "" : ", "+fmtTime(b.gain)+" mais rápido que o anterior"}</span></div></div>`;
   box.style.display="";
 }
-function renderRecords(runs){
+function renderRecords(allRuns){
+  const runs = allRuns.filter(r=>!isBike(r)), bikes = allRuns.filter(isBike);
   const rows=[];
   for(const [D,label] of PR_DISTS){
     let best=null, who=null;
     for(const r of runs){ const t=bestTime(r,D); if(t!=null && (best==null||t<best)){ best=t; who=r; } }
     if(best!=null) rows.push({D,label,best,who});
   }
-  $("recBox").style.display = rows.length ? "" : "none";
+  const bRows=[];
+  if(bikes.length){
+    const far=bikes.reduce((a,b)=>b.dist>a.dist?b:a);
+    bRows.push({k:"Ciclismo: maior distância", v:fmtKm(far.dist)+" km", m:fmtDate(far.start), who:far});
+    const fast=bikes.filter(r=>r.dist>=3000);
+    if(fast.length){ const f=fast.reduce((a,b)=>avgSpd(b)>avgSpd(a)?b:a); bRows.push({k:"Ciclismo: maior média", v:fmtSpd(avgSpd(f))+" km/h", m:new Date(f.start).toLocaleDateString("pt-BR"), who:f}); }
+  }
+  $("recBox").style.display = (rows.length||bRows.length) ? "" : "none";
   $("recList").innerHTML = "";
+  bRows.forEach(r => {
+    const e=document.createElement("div"); e.className="rk";
+    e.innerHTML = `<div class="k">${r.k}</div><div class="v">${r.v}</div><div class="m">${r.m}</div>`;
+    e.onclick = () => openDetail(r.who); $("recList").appendChild(e);
+  });
   rows.forEach(r => {
     const e=document.createElement("div"); e.className="rk";
     e.innerHTML = `<div class="k">${r.label}</div><div class="v">${fmtTime(r.best)}</div><div class="m">${fmtPace(r.best/(r.D/1000))} /km<br>${new Date(r.who.start).toLocaleDateString("pt-BR")}</div>`;
@@ -927,8 +992,9 @@ function drawSplits(c, run, x, y, w, h){
     c.beginPath(); c.roundRect ? c.roundRect(bx, base-hh, bw, hh, Math.min(10,bw/3)) : c.rect(bx, base-hh, bw, hh); c.fill();
     if(n<=14 || i%2===0) txt(c, String(s.partial ? "·" : s.km), bx+bw/2, base+26, {size:22, weight:500, color:"rgba(255,255,255,.55)", align:"center"});
   });
-  const pace = fmtPace(sh[best].partial ? sh[best].secs/(sh[best].partial/1000) : sh[best].secs);
-  txt(c, `melhor parcial ${pace} /km`, x, y+16, {size:24, weight:500, color:"rgba(255,255,255,.6)"});
+  const pcs = sh[best].partial ? sh[best].secs/(sh[best].partial/1000) : sh[best].secs;
+  const pace = isBike(run) ? fmtSpd(3600/pcs) : fmtPace(pcs);
+  txt(c, isBike(run) ? `melhor parcial ${pace} km/h` : `melhor parcial ${pace} /km`, x, y+16, {size:24, weight:500, color:"rgba(255,255,255,.6)"});
 }
 async function buildCard(run, tpl, W, H, layer, title, opt){
   opt = opt || {};
@@ -936,7 +1002,8 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
   const c=cv.getContext("2d"), story = H>1500;
   const pts=run.pts, sg=pts.map(p=>p[4]||0), spts=smoothPts(pts);
   const reg = story ? {x:100,y:380,w:W-200,h:H-380-800} : {x:100,y:330,w:W-200,h:H-330-560};
-  const stats=[["tempo",fmtTime(run.secs)],["ritmo /km",fmtPace(run.secs/(run.dist/1000))]];
+  const bkS=isBike(run);
+  const stats=[["tempo",fmtTime(run.secs)], bkS ? ["km/h médios",fmtSpd(avgSpd(run))] : ["ritmo /km",fmtPace(run.secs/(run.dist/1000))]];
   const eg=elevGain(run); if(eg!=null) stats.push(["subida", eg+" m"]);
   const kcl=kcalOf(run, CFG.peso); if(kcl) stats.push(["kcal", String(kcl)]);
   const km=fmtKm(run.dist);
@@ -992,7 +1059,7 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
   marker(c, q[0], lw*1.35, "#ffffff"); marker(c, q[q.length-1], lw*1.35, "#ef5350");
   // ---- textos
   if(tpl!=="adesivo"){
-    txt(c, title||periodo(run.start), 90, 150, {size:78, weight:800, shadow:12});
+    txt(c, title||periodo(run.start,run), 90, 150, {size:78, weight:800, shadow:12});
     txt(c, fmtDate(run.start).replace(" às "," · "), 90, 208, {size:40, weight:500, color:"rgba(255,255,255,.72)", shadow:10});
   }
   if(opt.pr){
@@ -1014,7 +1081,7 @@ async function buildCard(run, tpl, W, H, layer, title, opt){
     txt(c, s[1], 90+i*colW, vy, {size:stats.length>=4 ? (story?62:56) : (story?78:68), weight:700, ...sh});
   });
   if(story && tpl!=="adesivo") drawSplits(c, run, 90, y0+484, W-180, H-(y0+484)-96);
-  txt(c, "Percurso", W-90, H-52, {size:34, weight:700, color:ACC(), align:"right", ...sh});
+  txt(c, APP, W-90, H-52, {size:34, weight:700, color:ACC(), align:"right", ...sh});
   if(credit) txt(c, credit, 24, H-18, {size:19, weight:400, color:"rgba(255,255,255,.5)"});
   return cv;
 }
@@ -1038,7 +1105,7 @@ function syncChips(){
 }
 async function openShare(){
   if(!cur) return;
-  SHARE.title = periodo(cur.start); SHARE.layer = MAP.layer; SHARE.pr = null; SHARE.mode = "img"; invalidateVideo();
+  SHARE.title = periodo(cur.start,cur); SHARE.layer = MAP.layer; SHARE.pr = null; SHARE.mode = "img"; invalidateVideo();
   $("shTitle").value = SHARE.title;
   show("share"); syncChips();
   try{ SHARE.pr = await prBadge(cur); }catch(e){}
@@ -1075,11 +1142,11 @@ async function shareFile(){
   const d = new Date(cur.start).toISOString().slice(0,10);
   if(SHARE.mode==="vid"){
     if(!SHARE.vblob){ toast("Gere o vídeo primeiro"); return null; }
-    const ext = SHARE.vblob.type.includes("mp4") ? "mp4" : "webm", name=`percurso-video-${d}.${ext}`;
+    const ext = SHARE.vblob.type.includes("mp4") ? "mp4" : "webm", name=`largou-video-${d}.${ext}`;
     return { blob:SHARE.vblob, name, file:new File([SHARE.vblob], name, {type:SHARE.vblob.type}) };
   }
   const blob = await new Promise(r => $("shCanvas").toBlob(r, "image/png"));
-  const name = `percurso-${SHARE.tpl}-${d}.png`;
+  const name = `largou-${SHARE.tpl}-${d}.png`;
   return { blob, name, file:new File([blob], name, {type:"image/png"}) };
 }
 function chipHandler(id, attr, key){
@@ -1148,7 +1215,7 @@ async function prepVideo(){
   const pathOf=(ctx,from,to,extra)=>{ ctx.beginPath(); ctx.moveTo(q[from][0],q[from][1]); for(let i=from+1;i<=to;i++){ if(sg[i]!==sg[i-1]) ctx.moveTo(q[i][0],q[i][1]); else ctx.lineTo(q[i][0],q[i][1]); } if(extra) ctx.lineTo(extra[0],extra[1]); };
   c.save(); c.lineJoin="round"; c.lineCap="round"; c.strokeStyle="rgba(255,255,255,.22)"; c.lineWidth=7; pathOf(c,0,n-1); c.stroke(); c.restore();
   // textos fixos do topo
-  txt(c, SHARE.title||periodo(run.start), 60, 112, {size:54, weight:800, shadow:12});
+  txt(c, SHARE.title||periodo(run.start,run), 60, 112, {size:54, weight:800, shadow:12});
   txt(c, fmtDate(run.start).replace(" às "," · "), 60, 154, {size:27, weight:500, color:"rgba(255,255,255,.72)", shadow:10});
   // elevação / calorias
   const es=elevSeries(run); let climb=null, gain=null;
@@ -1183,7 +1250,7 @@ async function prepVideo(){
     marks.push({k,x,y,t,label,pl});
   }
   VST={key,run,W,H,q,sg,Da,Ta,Ttot,n,climb:wantCl?climb:null,gain,kTot,marks,credit,bg:cv,hasAlt:!!es,wantCl,
-       stats: [["tempo"],["ritmo /km"]].concat(es?[["subida"]]:[]).concat(kTot?[["kcal"]]:[]),
+       stats: [["tempo"],[isBike(run)?"km/h":"ritmo /km"]].concat(es?[["subida"]]:[]).concat(kTot?[["kcal"]]:[]),
        total:V_INTRO+V_RUN+V_OUT, reg};
   return VST;
 }
@@ -1229,19 +1296,20 @@ function drawFrame(c, st, tms){
   c.save(); c.font=`800 190px ${FONT}`; if("letterSpacing" in c) c.letterSpacing="-3px"; const wFin=c.measureText(distFinal).width; c.restore();
   txt(c, distTxt, 60, y0+167, {size:190, weight:800, spacing:-3, ...sh});
   txt(c, "km", 60+wFin+16, y0+167, {size:64, weight:600, color:ACC(), ...sh});
-  let pace="--:--";
+  let pace=isBike(run)?"0,0":"--:--";
   if(dnow>=100){
     const t1=tm, k0=bsearch(Ta,Math.max(0,tm-30)), d0=Da[k0], t0=Ta[k0];
-    pace = dnow-d0>10 && t1-t0>3 ? fmtPace((t1-t0)/((dnow-d0)/1000)) : fmtPace(tm/(dnow/1000));
+    const bkV=isBike(run);
+    pace = dnow-d0>10 && t1-t0>3 ? (bkV ? fmtSpd((dnow-d0)/(t1-t0)*3.6) : fmtPace((t1-t0)/((dnow-d0)/1000))) : (bkV ? fmtSpd(dnow/tm*3.6) : fmtPace(tm/(dnow/1000)));
   }
-  if(prog>=1) pace=fmtPace(run.secs/(run.dist/1000));   // no fim mostra o ritmo médio, igual à imagem
+  if(prog>=1) pace = isBike(run) ? fmtSpd(avgSpd(run)) : fmtPace(run.secs/(run.dist/1000));   // no fim mostra o ritmo médio, igual à imagem
   const vals=[fmtTime(tm), pace];
   if(st.hasAlt) vals.push("+"+Math.round(st.gain[i]+(st.gain[j]-st.gain[i])*f)+" m");
   if(st.kTot) vals.push(String(Math.round(st.kTot*(Ttot>0?tm/Ttot:0))));
   const cols=vals.length, colW=(W-120)/cols, vs=cols>=4?40:50, ly=y0+235, vy=y0+288;
   const labels=st.stats.map(s=>s[0]);
   vals.forEach((v,k)=>{ txt(c, labels[k], 60+k*colW, ly, {size:21, weight:500, color:"rgba(255,255,255,.62)", ...sh}); txt(c, v, 60+k*colW, vy, {size:vs, weight:700, ...sh}); });
-  txt(c, "Percurso", W-60, H-34, {size:24, weight:700, color:ACC(), align:"right", ...sh});
+  txt(c, APP, W-60, H-34, {size:24, weight:700, color:ACC(), align:"right", ...sh});
   if(st.credit) txt(c, st.credit, 16, H-12, {size:13, weight:400, color:"rgba(255,255,255,.5)"});
   // final: selo de recorde
   const out=Math.max(0,Math.min(1,(tms-V_INTRO-V_RUN)/500));
@@ -1292,13 +1360,14 @@ function exportGpx(){
   if(!cur) return;
   let segN = null, pts = "";
   cur.pts.forEach(p => { const sg = p[4]||0; if(sg!==segN){ if(segN!==null) pts += "</trkseg><trkseg>\n"; segN=sg; } pts += `<trkpt lat="${p[1]}" lon="${p[2]}"><time>${new Date(p[0]).toISOString()}</time></trkpt>\n`; });
-  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Percurso" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${periodo(cur.start)} ${new Date(cur.start).toISOString().slice(0,10)}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>`;
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Largou" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${periodo(cur.start,cur)} ${new Date(cur.start).toISOString().slice(0,10)}</name><trkseg>\n${pts}\n</trkseg></trk>\n</gpx>`;
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([gpx],{type:"application/gpx+xml"}));
-  a.download=`percurso-${new Date(cur.start).toISOString().slice(0,10)}.gpx`; a.click();
+  a.download=`largou-${new Date(cur.start).toISOString().slice(0,10)}.gpx`; a.click();
 }
 
 /* ============ eventos ============ */
-$("btnStart").onclick = startRun;
+$("btnStart").onclick = () => startRun("run");
+$("btnBike").onclick = () => startRun("bike");
 $("btnPause").onclick = pauseResume;
 (function(){
   const dim=$("dim"), bar=$("dimBar"); let tm=null;
@@ -1308,7 +1377,7 @@ $("btnPause").onclick = pauseResume;
   for(const ev of ["pointerup","pointercancel","pointerleave"]) dim.addEventListener(ev, stop);
   dim.addEventListener("contextmenu", e => e.preventDefault());
 })();
-$("btnStop").onclick = () => { if(confirm("Finalizar e salvar a corrida?")) finishRun(); };
+$("btnStop").onclick = () => { if(confirm(S.sport==="bike" ? "Finalizar e salvar a pedalada?" : "Finalizar e salvar a corrida?")) finishRun(); };
 $("back").onclick = () => { if(curView==="share") openDetail(cur); else show("home"); };
 $("btnShare").onclick = openShare;
 $("btnSet").onclick = () => { $("cfgPeso").value = CFG.peso || ""; renderThemes(); show("set"); };
@@ -1326,12 +1395,12 @@ $("btnLayerL").onclick = nextLayer;
 $("btnLayerD").onclick = nextLayer;
 $("btnFollow").onclick = () => { MAP.follow=true; $("btnFollow").classList.add("on"); if(MAP.me && MAP.live) MAP.live.setView(MAP.me, Math.max(MAP.live.getZoom(),16), {animate:true}); };
 $("btnGpx").onclick = exportGpx;
-$("btnDel").onclick = async () => { if(confirm("Excluir esta corrida?")){ await DB.del(cur.id); show("home"); toast("Corrida excluída"); } };
+$("btnDel").onclick = async () => { if(confirm("Excluir esta atividade?")){ await DB.del(cur.id); show("home"); toast("Atividade excluída"); } };
 $("btnDiscard").onclick = () => { localStorage.removeItem(DRAFT_KEY); $("resumeBox").style.display="none"; };
 $("btnSaveDraft").onclick = async () => {
   const d = JSON.parse(localStorage.getItem(DRAFT_KEY)||"null"); if(!d) return;
   const end = d.pausedAt || d.at;
-  const run = {id:d.start, start:d.start, secs:Math.round((end-d.start-d.pausedTotal)/1000), dist:Math.round(d.dist), pts:d.pts};
+  const run = {id:d.start, start:d.start, secs:Math.round((end-d.start-d.pausedTotal)/1000), dist:Math.round(d.dist), pts:d.pts, sport:d.sport==="bike"?"bike":"run"};
   localStorage.removeItem(DRAFT_KEY); $("resumeBox").style.display="none";
   if(run.dist<20){ toast("Rascunho muito curto, descartado."); return; }
   await DB.put(run); openDetail(run);

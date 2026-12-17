@@ -1,7 +1,7 @@
 {
-  "name": "Percurso",
-  "short_name": "Percurso",
-  "description": "Grave suas corridas com GPS, tempo e distância.",
+  "name": "Largou",
+  "short_name": "Largou",
+  "description": "Grave corridas e pedaladas com GPS, tempo e distância.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
